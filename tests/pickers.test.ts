@@ -1,0 +1,70 @@
+import { mount } from "@vue/test-utils";
+import { describe, expect, it } from "vitest";
+import type { Component } from "vue";
+import * as pickers from "../src/pickers";
+import { toRgba } from "../src/color";
+
+describe("format pickers", () => {
+  const cases = [
+    [pickers.HexColorPicker, "#ff0000", "#00ff00"],
+    [pickers.HexAlphaColorPicker, "#ff000080", "#00ff0080"],
+    [pickers.RgbColorPicker, { r: 255, g: 0, b: 0 }, { r: 0, g: 255, b: 0 }],
+    [pickers.RgbaColorPicker, { r: 255, g: 0, b: 0, a: 0.5 }, { r: 0, g: 255, b: 0, a: 0.5 }],
+    [pickers.RgbStringColorPicker, "rgb(255, 0, 0)", "rgb(0, 255, 0)"],
+    [pickers.RgbaStringColorPicker, "rgba(255, 0, 0, 0.5)", "rgba(0, 255, 0, 0.5)"],
+    [pickers.HslColorPicker, { h: 0, s: 100, l: 50 }, { h: 120, s: 100, l: 50 }],
+    [pickers.HslaColorPicker, { h: 0, s: 100, l: 50, a: 0.5 }, { h: 120, s: 100, l: 50, a: 0.5 }],
+    [pickers.HslStringColorPicker, "hsl(0, 100%, 50%)", "hsl(120, 100%, 50%)"],
+    [pickers.HslaStringColorPicker, "hsla(0, 100%, 50%, 0.5)", "hsla(120, 100%, 50%, 0.5)"],
+    [pickers.HsvColorPicker, { h: 0, s: 100, v: 100 }, { h: 120, s: 100, v: 100 }],
+    [pickers.HsvaColorPicker, { h: 0, s: 100, v: 100, a: 0.5 }, { h: 120, s: 100, v: 100, a: 0.5 }],
+    [pickers.HsvStringColorPicker, "hsv(0, 100%, 100%)", "hsv(120, 100%, 100%)"],
+    [pickers.HsvaStringColorPicker, "hsva(0, 100%, 100%, 0.5)", "hsva(120, 100%, 100%, 0.5)"],
+  ] as const;
+
+  it.each(cases)("emits the correct value from %s", async (component, input, expected) => {
+    const wrapper = mount(component as Component, { props: { modelValue: input } });
+    await wrapper.find("input").setValue("120");
+    expect(wrapper.emitted("update:modelValue")?.[0]).toEqual([expected]);
+    expect(wrapper.emitted("change")?.[0]).toEqual([expected]);
+    expect(wrapper.emitted("changeEnd")?.[0]).toEqual([expected]);
+  });
+
+  it("keeps hue while editing black", async () => {
+    const wrapper = mount(pickers.HexColorPicker, { props: { modelValue: "#000000" } });
+    await wrapper.findAll("input")[0].setValue("120");
+    await wrapper.findAll("input")[1].setValue("100");
+    await wrapper.findAll("input")[2].setValue("100");
+    const emitted = wrapper.emitted("update:modelValue") ?? [];
+    expect(emitted[emitted.length - 1]).toEqual(["#00ff00"]);
+  });
+
+  it("selects colors outside sRGB when the OKLCH picker uses P3", async () => {
+    const wrapper = mount(pickers.OklchColorPicker, {
+      props: { modelValue: { l: 0.64857, c: 0.29949, h: 28.958 }, gamut: "p3" },
+    });
+    await wrapper.find("input").setValue("120");
+    const result = wrapper.emitted("update:modelValue")?.[0][0] as pickers.OklchColor;
+    const p3 = toRgba({ type: "oklch", ...result }, "display-p3");
+    const srgb = toRgba({ type: "oklch", ...result }, "srgb");
+    expect(p3.g).toBeGreaterThan(0.99);
+    expect(srgb.g).toBeGreaterThan(1);
+  });
+
+  it.each([
+    [pickers.OklchColorPicker, { l: 0.62796, c: 0.25768, h: 29.234 }],
+    [pickers.OklchaColorPicker, { l: 0.62796, c: 0.25768, h: 29.234, a: 0.5 }],
+    [pickers.OklchStringColorPicker, "oklch(0.62796 0.25768 29.234)"],
+    [pickers.OklchaStringColorPicker, "oklch(0.62796 0.25768 29.234 / 0.5)"],
+    [pickers.OklabColorPicker, { l: 0.62796, a: 0.22486, b: 0.12585 }],
+    [pickers.OklabaColorPicker, { l: 0.62796, a: 0.22486, b: 0.12585, alpha: 0.5 }],
+    [pickers.OklabStringColorPicker, "oklab(0.62796 0.22486 0.12585)"],
+    [pickers.OklabaStringColorPicker, "oklab(0.62796 0.22486 0.12585 / 0.5)"],
+  ] as const)("emits a compatible OK color from %s", async (component, input) => {
+    const wrapper = mount(component as Component, { props: { modelValue: input } });
+    await wrapper.find("input").setValue("120");
+    const result = wrapper.emitted("update:modelValue")?.[0]?.[0];
+    expect(typeof result).toBe(typeof input);
+    expect(wrapper.emitted("changeEnd")).toHaveLength(1);
+  });
+});
