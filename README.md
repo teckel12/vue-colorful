@@ -118,6 +118,8 @@ application's assistive technologies.
 ## Current verification
 
 The package has not been independently audited for accessibility or tested
-across a browser matrix. A minified, tree-shaken `HexColorPicker` currently
-measures 1,660 bytes gzipped with Vue excluded, plus 429 bytes of CSS. The test
-suite currently reports 99.01% statement and 90.17% branch coverage, not 100%.
+across a browser matrix. An automated axe check covers the open picker in jsdom,
+excluding color contrast; it does not replace testing with assistive technology.
+A minified, tree-shaken `HexColorPicker` currently measures 1,660 bytes gzipped
+with Vue excluded, plus 429 bytes of CSS. The test suite currently reports 100%
+statement, branch, function and line coverage.

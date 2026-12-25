@@ -68,4 +68,34 @@ describe("ColorPickerDialog", () => {
     expect(dialog.open).toBe(false);
     wrapper.unmount();
   });
+
+  it("handles unmount before an opening task runs", async () => {
+    const wrapper = mount(ColorPickerDialog, { props: { open: true }, attachTo: document.body });
+    wrapper.unmount();
+    await nextTick();
+    expect(HTMLDialogElement.prototype.showModal).not.toHaveBeenCalled();
+  });
+
+  it("closes and restores focus when removed while open", async () => {
+    const external = document.createElement("button");
+    document.body.appendChild(external);
+    external.focus();
+    const wrapper = mount(ColorPickerDialog, { props: { open: true }, attachTo: document.body });
+    await nextTick();
+    const close = vi.spyOn(HTMLDialogElement.prototype, "close").mockImplementation(function (this: HTMLDialogElement) {
+      this.open = false;
+    });
+    wrapper.unmount();
+    expect(close).toHaveBeenCalledOnce();
+    expect(document.activeElement).toBe(external);
+  });
+
+  it("opens without attempting to restore focus to a non-HTML element", async () => {
+    const active = vi.spyOn(document, "activeElement", "get").mockReturnValue(document.createElementNS("http://www.w3.org/2000/svg", "svg"));
+    const wrapper = mount(ColorPickerDialog, { props: { open: true }, attachTo: document.body });
+    await nextTick();
+    expect(document.querySelector("dialog")?.open).toBe(true);
+    active.mockRestore();
+    wrapper.unmount();
+  });
 });

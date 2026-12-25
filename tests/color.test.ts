@@ -110,4 +110,43 @@ describe('color conversions', () => {
     expect(() => toRgba({ type: 'rgba', r: 0, g: 0, b: 0, a: -1, space: 'srgb' })).toThrow(RangeError);
     expect(() => parseColor('rgb(1 2 3 / 0.1 0.2)')).toThrow();
   });
+
+  it('handles angle units, black and white, and normalized RGBA output', () => {
+    expect(formatColor('hsl(3.141592653589793rad 100% 50%)', 'hex')).toBe('#00ffff');
+    expect(formatColor('hsv(200grad 100% 100%)', 'hex')).toBe('#00ffff');
+    expect(formatColor('hsl(12 100% 0%)', 'hex')).toBe('#000000');
+    expect(convertColor('#000', 'hsl').s).toBe(0);
+    expect(convertColor('#fff', 'hsl').s).toBe(0);
+    expect(convertColor('#123456', 'rgba')).toEqual(toRgba('#123456'));
+  });
+
+  it('rejects malformed function syntax and unsupported runtime values', () => {
+    for (const input of ['foo(1 2 3)', 'rgb(0 0 0 /)', 'rgb(0 0 0 / 1 / 1)', 'hsl(10% 100% 50%)', 'rgb(2deg 0 0)']) {
+      expect(() => parseColor(input), input).toThrow(TypeError);
+    }
+    expect(() => {
+      // @ts-expect-error Verify callers from JavaScript receive an explicit error.
+      parseColor(null);
+    }).toThrow(TypeError);
+    expect(() => {
+      // @ts-expect-error Verify callers from JavaScript receive an explicit error.
+      toRgba(null);
+    }).toThrow(TypeError);
+    expect(() => {
+      // @ts-expect-error Verify callers from JavaScript receive an explicit error.
+      toRgba({ type: 'unknown' });
+    }).toThrow(TypeError);
+    expect(() => {
+      // @ts-expect-error Verify callers from JavaScript receive an explicit error.
+      toRgba('#fff', 'invalid');
+    }).toThrow(TypeError);
+    expect(() => {
+      // @ts-expect-error Verify callers from JavaScript receive an explicit error.
+      convertColor('#fff', 'invalid');
+    }).toThrow(TypeError);
+    expect(() => {
+      // @ts-expect-error Verify callers from JavaScript receive an explicit error.
+      formatColor('#fff', 'invalid');
+    }).toThrow(TypeError);
+  });
 });

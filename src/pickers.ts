@@ -35,13 +35,13 @@ function encode(input: Color, format: Format, alpha: boolean, string: boolean): 
   if (format === "rgb") {
     const c = convertColor(input, "rgb");
     const rgb = { r: Math.round(c.r), g: Math.round(c.g), b: Math.round(c.b) };
-    const a = round(c.a ?? 1);
+    const a = round(c.a);
     if (string) return `${alpha ? "rgba" : "rgb"}(${rgb.r}, ${rgb.g}, ${rgb.b}${alpha ? `, ${a}` : ""})`;
     return alpha ? { ...rgb, a } : rgb;
   }
   if (format === "hsl" || format === "hsv") {
     const c = format === "hsl" ? convertColor(input, "hsl") : convertColor(input, "hsv");
-    const h = round(c.h), s = round(c.s), a = round(c.a ?? 1);
+    const h = round(c.h), s = round(c.s), a = round(c.a);
     const value = round(c.type === "hsl" ? c.l : c.v);
     if (string) return `${format}${alpha ? "a" : ""}(${h}, ${s}%, ${value}%${alpha ? `, ${a}` : ""})`;
     const result = format === "hsl" ? { h, s, l: value } : { h, s, v: value };
@@ -50,13 +50,13 @@ function encode(input: Color, format: Format, alpha: boolean, string: boolean): 
   if (format === "oklch") {
     const c = convertColor(input, "oklch");
     const result = { l: round(c.l, 5), c: round(c.c, 5), h: round(c.h, 3) };
-    const a = round(c.alpha ?? 1);
+    const a = round(c.alpha);
     if (string) return `oklch(${result.l} ${result.c} ${result.h}${alpha ? ` / ${a}` : ""})`;
     return alpha ? { ...result, a } : result;
   }
   const c = convertColor(input, "oklab");
   const result = { l: round(c.l, 5), a: round(c.a, 5), b: round(c.b, 5) };
-  const opacity = round(c.alpha ?? 1);
+  const opacity = round(c.alpha);
   if (string) return `oklab(${result.l} ${result.a} ${result.b}${alpha ? ` / ${opacity}` : ""})`;
   return alpha ? { ...result, alpha: opacity } : result;
 }
@@ -65,7 +65,7 @@ function makePicker<T extends Value>(name: string, format: Format, alpha = false
   return createPicker<T>(name, alpha, format === "oklab" || format === "oklch",
     (value, space) => {
       const color = convertColor(decode(value, format), "hsv", space);
-      return { h: color.h, s: color.s, v: color.v, a: color.a ?? 1 };
+      return { h: color.h, s: color.s, v: color.v, a: color.a };
     },
     (value, space) => encode({ type: "hsv", ...value, space }, format, alpha, string) as T,
   );

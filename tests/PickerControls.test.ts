@@ -38,4 +38,25 @@ describe("PickerControls", () => {
     expect(wrapper.emitted("change")?.[0]).toEqual([{ ...color, s: 25, v: 80 }]);
     expect(wrapper.emitted("changeEnd")?.[0]).toEqual([{ ...color, s: 100, v: 100 }]);
   });
+
+  it("ignores unrelated pointers and an area without dimensions", () => {
+    const wrapper = mount(PickerControls, { props: { color } });
+    const area = wrapper.get(".vue-colorful__area");
+    area.element.setPointerCapture = vi.fn();
+    const pointer = (type: string, id: number, button = 0) => {
+      const event = new MouseEvent(type, { bubbles: true, button });
+      Object.defineProperty(event, "pointerId", { value: id });
+      area.element.dispatchEvent(event);
+    };
+    pointer("pointerdown", 1, 2);
+    expect(area.element.setPointerCapture).not.toHaveBeenCalled();
+    pointer("pointerdown", 1);
+    pointer("pointerdown", 2);
+    pointer("pointermove", 2);
+    pointer("pointerup", 2);
+    pointer("pointercancel", 1);
+    expect(area.element.setPointerCapture).toHaveBeenCalledTimes(1);
+    expect(wrapper.emitted("change")).toBeUndefined();
+    expect(wrapper.emitted("changeEnd")).toBeUndefined();
+  });
 });

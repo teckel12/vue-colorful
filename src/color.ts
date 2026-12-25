@@ -175,11 +175,11 @@ export function toRgba(input: ColorInput, target: RgbSpace = 'srgb'): Rgba {
 
 export type ObjectColorFormat = 'rgb' | 'hsl' | 'hsv' | 'oklab' | 'oklch' | 'rgba';
 /** Convert to a typed object. RGB/HSL/HSV clip to target (default sRGB); OK colors retain gamut. */
-export function convertColor(input: ColorInput, format: 'rgb', target?: RgbSpace): Rgb;
-export function convertColor(input: ColorInput, format: 'hsl', target?: RgbSpace): Hsl;
-export function convertColor(input: ColorInput, format: 'hsv', target?: RgbSpace): Hsv;
-export function convertColor(input: ColorInput, format: 'oklab', target?: RgbSpace): Oklab;
-export function convertColor(input: ColorInput, format: 'oklch', target?: RgbSpace): Oklch;
+export function convertColor(input: ColorInput, format: 'rgb', target?: RgbSpace): Rgb & { a: number; space: RgbSpace };
+export function convertColor(input: ColorInput, format: 'hsl', target?: RgbSpace): Hsl & { a: number; space: RgbSpace };
+export function convertColor(input: ColorInput, format: 'hsv', target?: RgbSpace): Hsv & { a: number; space: RgbSpace };
+export function convertColor(input: ColorInput, format: 'oklab', target?: RgbSpace): Oklab & { alpha: number };
+export function convertColor(input: ColorInput, format: 'oklch', target?: RgbSpace): Oklch & { alpha: number };
 export function convertColor(input: ColorInput, format: 'rgba', target?: RgbSpace): Rgba;
 export function convertColor(input: ColorInput, format: ObjectColorFormat, target?: RgbSpace): Color;
 export function convertColor(input: ColorInput, format: ObjectColorFormat, target: RgbSpace = 'srgb'): Color {
@@ -210,9 +210,9 @@ export function formatColor(input: ColorInput, format: ColorFormat): string {
     if (format === 'p3') return `color(display-p3 ${channels.map(fmt).join(' ')}${suffix(c.a)})`;
     return `rgb(${channels.map(x => fmt(x * 255)).join(' ')}${suffix(c.a)})`;
   }
-  if (format === 'hsl') { const c = convertColor(input, 'hsl'); return `hsl(${fmt(c.h)} ${fmt(c.s)}% ${fmt(c.l)}%${suffix(c.a ?? 1)})`; }
-  if (format === 'hsv') { const c = convertColor(input, 'hsv'); return `hsv(${fmt(c.h)} ${fmt(c.s)}% ${fmt(c.v)}%${suffix(c.a ?? 1)})`; }
-  if (format === 'oklab') { const c = convertColor(input, 'oklab'); return `oklab(${fmt(c.l)} ${fmt(c.a)} ${fmt(c.b)}${suffix(c.alpha ?? 1)})`; }
-  if (format === 'oklch') { const c = convertColor(input, 'oklch'); return `oklch(${fmt(c.l)} ${fmt(c.c)} ${fmt(c.h)}${suffix(c.alpha ?? 1)})`; }
+  if (format === 'hsl') { const c = convertColor(input, 'hsl'); return `hsl(${fmt(c.h)} ${fmt(c.s)}% ${fmt(c.l)}%${suffix(c.a)})`; }
+  if (format === 'hsv') { const c = convertColor(input, 'hsv'); return `hsv(${fmt(c.h)} ${fmt(c.s)}% ${fmt(c.v)}%${suffix(c.a)})`; }
+  if (format === 'oklab') { const c = convertColor(input, 'oklab'); return `oklab(${fmt(c.l)} ${fmt(c.a)} ${fmt(c.b)}${suffix(c.alpha)})`; }
+  if (format === 'oklch') { const c = convertColor(input, 'oklch'); return `oklch(${fmt(c.l)} ${fmt(c.c)} ${fmt(c.h)}${suffix(c.alpha)})`; }
   throw new TypeError('Unsupported output format');
 }

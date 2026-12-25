@@ -39,6 +39,10 @@ describe("format pickers", () => {
     expect(emitted[emitted.length - 1]).toEqual(["#00ff00"]);
   });
 
+  it("rejects malformed HEX input", () => {
+    expect(() => mount(pickers.HexColorPicker, { props: { modelValue: "#invalid" } })).toThrow("Invalid HEX color");
+  });
+
   it("selects colors outside sRGB when the OKLCH picker uses P3", async () => {
     const wrapper = mount(pickers.OklchColorPicker, {
       props: { modelValue: { l: 0.64857, c: 0.29949, h: 28.958 }, gamut: "p3" },
