@@ -1,0 +1,42 @@
+.vue-colorful {
+  display: grid;
+  gap: .75rem;
+  width: 220px;
+  max-width: 100%;
+}
+.vue-colorful__area {
+  position: relative;
+  height: 150px;
+  border-radius: .4rem;
+  cursor: crosshair;
+  touch-action: none;
+  background-image: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent);
+}
+.vue-colorful__pointer {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border: 2px solid white;
+  border-radius: 50%;
+  box-shadow: 0 0 2px 1px #333;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.vue-colorful__control {
+  display: grid;
+  gap: .25rem;
+}
+.vue-colorful__control input {
+  width: 100%;
+  margin: 0;
+  touch-action: pan-y;
+}
+.vue-colorful__dialog {
+  color: inherit;
+  border: 1px solid #888;
+  border-radius: .5rem;
+  padding: 1rem;
+  background: Canvas;
+}
+.vue-colorful__dialog::backdrop { background: rgb(0 0 0 / .5); }
+.vue-colorful__actions { display: flex; justify-content: flex-end; margin-top: 1rem; }
