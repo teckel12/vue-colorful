@@ -2,7 +2,7 @@
 
 Tiny color picker component for Vue 3, written in TypeScript, with no runtime dependencies.
 
-![Color picker with hidden labels](images/color-picker-compact.png) ![Color picker with labeled saturation and brightness sliders](images/color-picker-sliders.png)
+![Color picker](https://github.com/teckel12/vue-colorful/raw/master/images/color-picker-compact.png)
 
 ## Features
 

@@ -1,7 +1,12 @@
 {
   "name": "@teckel/vue-colorful",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Accessible color pickers for Vue 3",
+  "homepage": "https://github.com/teckel12/vue-colorful#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/teckel12/vue-colorful.git"
+  },
   "type": "module",
   "files": [
     "dist"
