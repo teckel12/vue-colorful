@@ -30,6 +30,43 @@ describe("format pickers", () => {
     expect(wrapper.emitted("changeEnd")?.[0]).toEqual([expected]);
   });
 
+  it("keeps saturation and brightness accessible and can show them persistently", async () => {
+    const wrapper = mount(pickers.HexAlphaColorPicker, {
+      props: { modelValue: "#ff000080" },
+      attachTo: document.body,
+    });
+    const labels = wrapper.findAll("label");
+    expect(labels.map(label => label.text())).toEqual(["Hue", "Saturation", "Brightness", "Opacity"]);
+    expect(labels.map(label => label.classes().includes("vue-colorful__control--visually-hidden")))
+      .toEqual([false, true, true, false]);
+    const saturation = labels[1].get("input");
+    saturation.element.focus();
+    expect(document.activeElement).toBe(saturation.element);
+    await saturation.setValue("50");
+    expect(wrapper.emitted("update:modelValue")?.[0]).toEqual(["#ff808080"]);
+
+    await wrapper.setProps({ showSaturationBrightness: true });
+    expect(wrapper.findAll(".vue-colorful__control--visually-hidden")).toHaveLength(0);
+    await wrapper.setProps({ showSaturationBrightness: false });
+    expect(wrapper.findAll(".vue-colorful__control--visually-hidden")).toHaveLength(2);
+    wrapper.unmount();
+  });
+
+  it("can hide slider labels without removing accessible names or controls", async () => {
+    const wrapper = mount(pickers.HexAlphaColorPicker, {
+      props: { modelValue: "#ff000080", showSaturationBrightness: true, hideLabels: true },
+    });
+    expect(wrapper.findAll("label.vue-colorful__control--hide-label")).toHaveLength(4);
+    expect(wrapper.findAll("label span").map(label => label.text()))
+      .toEqual(["Hue", "Saturation", "Brightness", "Opacity"]);
+    expect(wrapper.findAll("label input").map(input => input.attributes("aria-label")))
+      .toEqual(["Hue", "Saturation", "Brightness", "Opacity"]);
+    await wrapper.find("input").setValue("120");
+    expect(wrapper.emitted("update:modelValue")?.[0]).toEqual(["#00ff0080"]);
+    await wrapper.setProps({ hideLabels: false });
+    expect(wrapper.findAll("label.vue-colorful__control--hide-label")).toHaveLength(0);
+  });
+
   it("keeps hue while editing black", async () => {
     const wrapper = mount(pickers.HexColorPicker, { props: { modelValue: "#000000" } });
     await wrapper.findAll("input")[0].setValue("120");

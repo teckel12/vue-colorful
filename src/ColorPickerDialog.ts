@@ -1,4 +1,5 @@
-import { defineComponent, h, nextTick, onBeforeUnmount, onMounted, ref, Teleport, watch } from "vue";
+import { defineComponent, h, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef, Teleport, watch, type Component } from "vue";
+import { dialogContextKey } from "./dialogContext";
 
 /**
  * An optionally controlled modal wrapper. The default slot receives a close function.
@@ -8,11 +9,27 @@ export const ColorPickerDialog = /* @__PURE__ */ defineComponent({
   props: {
     open: { type: Boolean, default: undefined },
     label: { type: String, default: "Choose a color" },
+    closeLabel: { type: String, default: "Close" },
   },
   emits: { "update:open": (_open: boolean) => true },
   setup(props, { emit, slots }) {
     const dialog = ref<HTMLDialogElement>();
     const localOpen = ref(false);
+    const valueFields = shallowRef<Component[]>([]);
+    provide(dialogContextKey, {
+      registerValueField(field) {
+        valueFields.value = [...valueFields.value, field];
+        return () => { valueFields.value = valueFields.value.filter(item => item !== field); };
+      },
+    });
+    const Actions = defineComponent({
+      setup() {
+        return () => h("div", { class: "vue-colorful__actions" }, [
+          valueFields.value[0] ? h(valueFields.value[0]) : null,
+          h("button", { type: "button", onClick: () => setOpen(false) }, props.closeLabel),
+        ]);
+      },
+    });
     let opener: HTMLElement | null = null;
     let mounted = false;
 
@@ -63,9 +80,7 @@ export const ColorPickerDialog = /* @__PURE__ */ defineComponent({
           onClose: closed,
         }, [
           slots.default?.({ close: () => setOpen(false) }),
-          h("div", { class: "vue-colorful__actions" }, [
-            h("button", { type: "button", onClick: () => setOpen(false) }, "Close"),
-          ]),
+          h(Actions),
         ]),
       ]),
     ];

@@ -1,8 +1,15 @@
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
+  plugins: [{
+    name: "include-library-styles",
+    apply: "build",
+    renderChunk(code, chunk) {
+      if (chunk.isEntry) return { code: `import "./style.css";\n${code}`, map: null };
+    },
+  }],
   build: {
-    lib: { entry: "src/index.ts", formats: ["es"], fileName: () => "index.js" },
+    lib: { entry: "src/index.ts", formats: ["es"], fileName: () => "index.js", cssFileName: "style" },
     rollupOptions: { external: ["vue"] },
   },
   test: {

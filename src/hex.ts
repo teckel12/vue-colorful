@@ -1,5 +1,11 @@
 import type { RgbChannels } from "./rgb";
 
+export function validHexDigits(value: string, alpha: boolean): boolean {
+  return (alpha
+    ? /^(?:[\da-f]{3}|[\da-f]{4}|[\da-f]{6}|[\da-f]{8})$/i
+    : /^(?:[\da-f]{3}|[\da-f]{6})$/i).test(value);
+}
+
 export function parseHex(input: string): [number, number, number, number] | null {
   const match = /^#([\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i.exec(input.trim());
   if (!match) return null;

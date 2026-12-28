@@ -1,5 +1,5 @@
 import { defineComponent, h, type PropType } from "vue";
-import { hsvRgb } from "./rgb";
+import { hsvRgb, type RgbChannels } from "./rgb";
 
 export interface Hsva {
   h: number;
@@ -9,12 +9,18 @@ export interface Hsva {
 }
 
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
+const cssColor = (channels: RgbChannels, p3: boolean, alpha = 1) => {
+  const components = channels.map(channel => Number((p3 ? channel : channel * 255).toFixed(p3 ? 5 : 3))).join(" ");
+  return `${p3 ? "color(display-p3 " : "rgb("}${components}${alpha === 1 ? "" : ` / ${alpha}`})`;
+};
 
 export const PickerControls = defineComponent({
   name: "PickerControls",
   props: {
     color: { type: Object as PropType<Hsva>, required: true },
     alpha: Boolean,
+    showSaturationBrightness: Boolean,
+    hideLabels: Boolean,
     gamut: { type: String as PropType<"srgb" | "display-p3">, default: "srgb" },
   },
   emits: {
@@ -51,11 +57,28 @@ export const PickerControls = defineComponent({
       last = undefined;
     }
 
-    function control(label: string, key: keyof Hsva, max: number, step = 1) {
-      return h("label", { class: "vue-colorful__control" }, [
-        h("span", label),
+    function channelStyle(key: "s" | "v" | "a") {
+      const { h, s, v, a } = props.color;
+      const saturation = s / 100, brightness = v / 100;
+      const selected = hsvRgb(h, saturation, brightness);
+      const start = key === "a" ? selected : hsvRgb(h, key === "s" ? 0 : saturation, key === "v" ? 0 : brightness);
+      const end = key === "a" ? selected : hsvRgb(h, key === "s" ? 1 : saturation, key === "v" ? 1 : brightness);
+      const declarations = (p3: boolean) => key === "a"
+        ? `background-image:linear-gradient(to right, ${cssColor(selected, p3, 0)}, ${cssColor(selected, p3)}),var(--vue-colorful-checkerboard);color:${cssColor(selected, p3, a)};`
+        : `background-image:linear-gradient(to right, ${cssColor(start, p3)}, ${cssColor(end, p3)});color:${cssColor(selected, p3)};`;
+      return declarations(false) + (props.gamut === "display-p3" ? declarations(true) : "");
+    }
+
+    function control(label: string, key: keyof Hsva, max: number, step = 1, visuallyHidden = false) {
+      return h("label", { class: ["vue-colorful__control", {
+        "vue-colorful__control--visually-hidden": visuallyHidden,
+        "vue-colorful__control--hide-label": props.hideLabels,
+      }] }, [
         h("input", {
           type: "range",
+          "aria-label": label,
+          class: key === "h" ? "vue-colorful__hue" : key === "a" ? "vue-colorful__opacity" : "vue-colorful__channel",
+          style: key === "h" ? undefined : channelStyle(key),
           min: 0,
           max,
           step,
@@ -69,6 +92,7 @@ export const PickerControls = defineComponent({
             emit("changeEnd", { ...props.color, [key]: value });
           },
         }),
+        h("span", label),
       ]);
     }
 
@@ -91,8 +115,8 @@ export const PickerControls = defineComponent({
         }),
       ]),
       control("Hue", "h", 360),
-      control("Saturation", "s", 100),
-      control("Brightness", "v", 100),
+      control("Saturation", "s", 100, 1, !props.showSaturationBrightness),
+      control("Brightness", "v", 100, 1, !props.showSaturationBrightness),
       props.alpha ? control("Opacity", "a", 1, 0.01) : null,
     ]);
   },
