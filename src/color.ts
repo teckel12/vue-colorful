@@ -35,6 +35,8 @@ export interface Hsv { type: 'hsv'; h: number; s: number; v: number; a?: number;
 export interface Oklab { type: 'oklab'; l: number; a: number; b: number; alpha?: number }
 export interface Oklch { type: 'oklch'; l: number; c: number; h: number; alpha?: number }
 export type Color = Rgba | Rgb | Hsl | Hsv | Oklab | Oklch;
+export type ParsedColor = Rgba | (Rgb & { a: number }) | (Hsl & { a: number }) | (Hsv & { a: number })
+  | (Oklab & { alpha: number }) | (Oklch & { alpha: number });
 export type ColorInput = Color | string;
 export type ColorFormat = 'hex' | 'rgb' | 'hsl' | 'hsv' | 'oklab' | 'oklch' | 'p3';
 
@@ -58,7 +60,11 @@ const linear = (x: number): number => Math.abs(x) <= 0.04045 ? x / 12.92 : Math.
 const encoded = (x: number): number => Math.abs(x) <= 0.0031308 ? 12.92 * x : Math.sign(x) * (1.055 * Math.abs(x) ** (1 / 2.4) - 0.055);
 type Vec = [number, number, number];
 type Matrix = [Vec, Vec, Vec];
-const mul = (m: Matrix, v: Vec): Vec => m.map(row => row[0] * v[0] + row[1] * v[1] + row[2] * v[2]) as Vec;
+const mul = (m: Matrix, v: Vec): Vec => [
+  m[0][0] * v[0] + m[0][1] * v[1] + m[0][2] * v[2],
+  m[1][0] * v[0] + m[1][1] * v[1] + m[1][2] * v[2],
+  m[2][0] * v[0] + m[2][1] * v[1] + m[2][2] * v[2],
+];
 // D65 matrices: linear RGB <-> XYZ and XYZ <-> OKLab LMS.
 const SRGB_XYZ: Matrix = [[0.4123907993, 0.3575843394, 0.1804807884], [0.2126390059, 0.7151686788, 0.0721923154], [0.0193308187, 0.1191947798, 0.9505321522]];
 const P3_XYZ: Matrix = [[0.4865709486, 0.2656676932, 0.1982172852], [0.2289745641, 0.6917385218, 0.0792869141], [0, 0.0451133819, 1.0439443689]];
@@ -68,12 +74,21 @@ const XYZ_LMS: Matrix = [[0.8190224379, 0.3619062601, -0.1288737815], [0.0329836
 const LMS_XYZ: Matrix = [[1.2268798734, -0.5578149966, 0.2813910502], [-0.0405757626, 1.1122868294, -0.0717110667], [-0.0763729497, -0.4214933239, 1.5869240244]];
 const LMS_LAB: Matrix = [[0.2104542553, 0.793617785, -0.0040720468], [1.9779984951, -2.428592205, 0.4505937099], [0.0259040371, 0.7827717662, -0.808675766]];
 const LAB_LMS: Matrix = [[1, 0.3963377774, 0.2158037573], [1, -0.1055613458, -0.0638541728], [1, -0.0894841775, -1.291485548]];
-function rgbToXyz(v: Vec, s: RgbSpace): Vec { return mul(s === 'srgb' ? SRGB_XYZ : P3_XYZ, v.map(linear) as Vec); }
-function xyzToRgb(v: Vec, s: RgbSpace): Vec { return mul(s === 'srgb' ? XYZ_SRGB : XYZ_P3, v).map(encoded) as Vec; }
-function xyzToLab(v: Vec): Vec { return mul(LMS_LAB, mul(XYZ_LMS, v).map(Math.cbrt) as Vec); }
-function labToXyz(v: Vec): Vec { return mul(LMS_XYZ, mul(LAB_LMS, v).map(x => x ** 3) as Vec); }
+function rgbToXyz(v: Vec, s: RgbSpace): Vec { return mul(s === 'srgb' ? SRGB_XYZ : P3_XYZ, [linear(v[0]), linear(v[1]), linear(v[2])]); }
+function xyzToRgb(v: Vec, s: RgbSpace): Vec {
+  const c = mul(s === 'srgb' ? XYZ_SRGB : XYZ_P3, v);
+  return [encoded(c[0]), encoded(c[1]), encoded(c[2])];
+}
+function xyzToLab(v: Vec): Vec {
+  const c = mul(XYZ_LMS, v);
+  return mul(LMS_LAB, [Math.cbrt(c[0]), Math.cbrt(c[1]), Math.cbrt(c[2])]);
+}
+function labToXyz(v: Vec): Vec {
+  const c = mul(LAB_LMS, v);
+  return mul(LMS_XYZ, [c[0] ** 3, c[1] ** 3, c[2] ** 3]);
+}
 /** Parse a supported color string into its typed representation. */
-export function parseColor(input: string): Color {
+export function parseColor(input: string): ParsedColor {
   if (typeof input !== 'string') throw new TypeError('Color must be a string');
   const text = input.trim().toLowerCase();
   const hex = parseHex(text);
@@ -115,7 +130,7 @@ export function parseColor(input: string): Color {
     return n;
   };
   const a = opacity === undefined ? 1 : alpha(token(opacity, 1));
-  let result: Color;
+  let result: ParsedColor;
   if (name === 'rgb' || name === 'rgba' || name === 'color') {
     const max = name === 'color' ? 1 : 255;
     const channels = parts.map(p => range(token(p, max), 0, max, 'RGB channel'));

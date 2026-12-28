@@ -7,7 +7,7 @@ import { ColorPickerDialog, HexColorInput, HexColorPicker } from "../src";
 describe("accessibility", () => {
   afterEach(() => { document.body.innerHTML = ""; });
 
-  it("has no automated WCAG violations in the open picker", async () => {
+  it.each([false, true])("has no automated WCAG violations with hideLabels=%s", async (hideLabels) => {
     HTMLDialogElement.prototype.showModal = vi.fn(function (this: HTMLDialogElement) {
       this.open = true;
     });
@@ -18,7 +18,7 @@ describe("accessibility", () => {
       props: { open: true },
       slots: {
         default: () => [
-          h(HexColorPicker, { modelValue: "#aabbcc" }),
+          h(HexColorPicker, { modelValue: "#aabbcc", hideLabels }),
           h(HexColorInput, { modelValue: "#aabbcc" }),
         ],
       },

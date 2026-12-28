@@ -1,7 +1,14 @@
-import { computed, defineComponent, h, ref, type PropType } from "vue";
+import { computed, defineComponent, h, inject, nextTick, onBeforeUnmount, ref, toRaw, watch, type PropType } from "vue";
+import { dialogContextKey } from "./dialogContext";
 import { PickerControls, type Hsva } from "./PickerControls";
 
 export type RgbSpace = "srgb" | "display-p3";
+
+export interface ValueEditor<T> {
+  label: string;
+  format: (value: T) => string;
+  parse: (text: string) => T;
+}
 
 export function createPicker<T>(
   name: string,
@@ -9,11 +16,14 @@ export function createPicker<T>(
   wideGamut: boolean,
   decode: (value: T, space: RgbSpace) => Hsva,
   encode: (value: Hsva, space: RgbSpace) => T,
+  editor: ValueEditor<T>,
 ) {
   return defineComponent({
     name,
     props: {
       modelValue: { type: [String, Object] as PropType<T>, required: true },
+      showSaturationBrightness: Boolean,
+      hideLabels: Boolean,
       gamut: { type: String as PropType<"srgb" | "p3">, default: "srgb",
         validator: (value: string) => value === "srgb" || value === "p3" },
     },
@@ -43,8 +53,62 @@ export function createPicker<T>(
           emit("change", result);
         }
       }
+      const dialog = inject(dialogContextKey, undefined);
+      if (dialog) {
+        const ValueField = defineComponent({
+          setup() {
+            const text = ref(editor.format(props.modelValue));
+            const invalid = ref(false);
+            let lastOutput: T | undefined;
+            watch(() => props.modelValue, value => {
+              if (lastOutput === undefined || toRaw(value) !== toRaw(lastOutput)) text.value = editor.format(value);
+              lastOutput = undefined;
+              invalid.value = false;
+            }, { deep: true });
+
+            function parse() {
+              try {
+                const value = editor.parse(text.value);
+                invalid.value = false;
+                return { valid: true as const, value };
+              } catch (error) {
+                if (!(error instanceof TypeError) && !(error instanceof RangeError)) throw error;
+                invalid.value = true;
+                return { valid: false as const };
+              }
+            }
+
+            return () => h("input", {
+              class: "vue-colorful__value",
+              type: "text",
+              "aria-label": editor.label,
+              "aria-invalid": invalid.value ? "true" : undefined,
+              value: text.value,
+              onInput: (event: Event) => {
+                text.value = (event.target as HTMLInputElement).value;
+                const result = parse();
+                if (result.valid) {
+                  lastOutput = result.value;
+                  emit("update:modelValue", result.value);
+                  emit("change", result.value);
+                  void nextTick(() => { lastOutput = undefined; });
+                }
+              },
+              onChange: () => {
+                const result = parse();
+                if (result.valid) {
+                  text.value = editor.format(result.value);
+                  emit("changeEnd", result.value);
+                }
+              },
+            });
+          },
+        });
+        onBeforeUnmount(dialog.registerValueField(ValueField));
+      }
       return () => h(PickerControls, {
-        color: color.value, alpha, gamut: space.value,
+        color: color.value, alpha, gamut: space.value, showSaturationBrightness: props.showSaturationBrightness,
+        hideLabels: props.hideLabels,
         onChange: (value: Hsva) => output(value, false),
         onChangeEnd: (value: Hsva) => output(value, true),
       });

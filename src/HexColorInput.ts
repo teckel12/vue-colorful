@@ -1,4 +1,5 @@
 import { computed, defineComponent, h, ref, watch } from "vue";
+import { validHexDigits } from "./hex";
 
 export const HexColorInput = /* @__PURE__ */ defineComponent({
   name: "HexColorInput",
@@ -12,9 +13,7 @@ export const HexColorInput = /* @__PURE__ */ defineComponent({
     const digits = (value: string) => value.replace(/^#/, "");
     const input = ref(digits(props.modelValue));
     watch(() => props.modelValue, value => { input.value = digits(value); });
-    const valid = computed(() => (props.alpha
-      ? /^(?:[\da-f]{3}|[\da-f]{4}|[\da-f]{6}|[\da-f]{8})$/i
-      : /^(?:[\da-f]{3}|[\da-f]{6})$/i).test(input.value));
+    const valid = computed(() => validHexDigits(input.value, props.alpha));
     return () => h("input", {
       type: "text",
       "aria-label": "Hex color",
