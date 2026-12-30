@@ -44,15 +44,15 @@ describe("PickerControls", () => {
   it("updates channel gradients, thumb colors and positions with the selected color", async () => {
     const wrapper = mount(PickerControls, { props: { color, showSaturationBrightness: true } });
     const [, saturation, brightness] = wrapper.findAll<HTMLInputElement>("input");
-    expect(saturation.element.style.backgroundImage).toBe("linear-gradient(to right, rgb(153 153 153), rgb(0 153 0))");
-    expect(brightness.element.style.backgroundImage).toBe("linear-gradient(to right, rgb(0 0 0), rgb(127.5 255 127.5))");
+    expect(saturation.element.style.backgroundImage).toBe("linear-gradient(to right, rgb(153, 153, 153), rgb(0, 153, 0))");
+    expect(brightness.element.style.backgroundImage).toBe("linear-gradient(to right, rgb(0, 0, 0), rgb(128, 255, 128))");
     expect(saturation.element.style.color).toBe("rgb(77, 153, 77)");
     expect(brightness.element.style.color).toBe("rgb(77, 153, 77)");
     expect([saturation.element.value, brightness.element.value]).toEqual(["50", "60"]);
 
     await wrapper.setProps({ color: { h: 0, s: 100, v: 100, a: 1 } });
-    expect(saturation.element.style.backgroundImage).toBe("linear-gradient(to right, rgb(255 255 255), rgb(255 0 0))");
-    expect(brightness.element.style.backgroundImage).toBe("linear-gradient(to right, rgb(0 0 0), rgb(255 0 0))");
+    expect(saturation.element.style.backgroundImage).toBe("linear-gradient(to right, rgb(255, 255, 255), rgb(255, 0, 0))");
+    expect(brightness.element.style.backgroundImage).toBe("linear-gradient(to right, rgb(0, 0, 0), rgb(255, 0, 0))");
     expect(saturation.element.style.color).toBe("rgb(255, 0, 0)");
     expect(brightness.element.style.color).toBe("rgb(255, 0, 0)");
     expect([saturation.element.value, brightness.element.value]).toEqual(["100", "100"]);

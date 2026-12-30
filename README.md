@@ -6,11 +6,11 @@ vue-colorful: A compact color picker component for Vue with no runtime dependenc
 
 ## Live demo
 
-- [Demo sandbox](https://codesandbox.io/p/devbox/github/teckel12/vue-colorful/tree/master/demo)
+- [Demo sandbox](https://vue-colorful.leethost.com/)
 
 ## Features
 
-- **Small**: `HexColorPicker` JavaScript is approximately 2.4 KiB minified and gzipped
+- **Small**: `HexColorPicker` JavaScript is only 2.5 KiB minified and gzipped
 - **Tree-shakeable**: Imports only the pickers and utilities you need
 - **No runtime dependencies**: The package does not rely on any external libraries at runtime
 - **Inline or modal**: Use a picker [directly](#inline-picker) in your page, or wrap it in an optional [native modal dialog](#modal-dialog)
@@ -20,12 +20,10 @@ vue-colorful: A compact color picker component for Vue with no runtime dependenc
 - **Vue integration**: Bind [pickers](#inline-picker) with `v-model` and listen for changes during and after editing
 - **Wide-gamut editing**: Edit OKLCH and OKLab colors in [Display P3](#display-p3) on supported displays and browsers
 
-Run `npm test` to report the current tree-shaken, minified and gzipped `HexColorPicker` JavaScript size.
-
 ## Installation
 
 ```sh
-npm install @teckel/vue-colorful
+npm i @teckel/vue-colorful
 ```
 
 Or
@@ -38,7 +36,7 @@ The package imports its stylesheet automatically. Your application bundler must 
 
 If your application uses SSR, configure the bundler to process this package rather than externalizing it. Add the following to your Vite configuration:
 
-```ts
+```js
 import { defineConfig } from 'vite'
 
 export default defineConfig({
@@ -53,7 +51,7 @@ export default defineConfig({
 Pickers work on their own and do not require a dialog. Bind a picker directly to your color value:
 
 ```vue
-<script setup lang="ts">
+<script setup>
 import { ref } from 'vue'
 import { HexColorPicker } from '@teckel/vue-colorful'
 
@@ -65,14 +63,26 @@ const color = ref('#aabbcc')
 </template>
 ```
 
+Set `show-input` to add an editable color value below the controls. It works with every picker, uses that picker's format and updates the same `v-model`. Incomplete or invalid input remains visible without changing the color.
+
+```vue
+<HexColorPicker v-model="color" show-input />
+```
+
 ## Modal dialog
 
 To show a picker in a modal instead, wrap it in `ColorPickerDialog`. The wrapper supplies a trigger and an accessible native modal dialog. The dialog manages its own open state, or use `v-model:open` when the parent needs to control the dialog.
 
-The dialog automatically displays an editable color value next to its Close button for the first picker in its default slot. The field uses that picker's format and updates the same `v-model`, incomplete or invalid input remains visible without changing the color.
+Set `show-input` on the picker to display an editable color value next to the dialog's Close button. It is hidden by default. The dialog uses the first picker in its default slot, so set `show-input` on that picker.
 
 ```vue
-<script setup lang="ts">
+<ColorPickerDialog>
+  <HexColorPicker v-model="color" show-input />
+</ColorPickerDialog>
+```
+
+```vue
+<script setup>
 import { ref } from 'vue'
 import { ColorPickerDialog, HexColorPicker } from '@teckel/vue-colorful'
 
@@ -101,10 +111,10 @@ The picker has a hue slider and a color area for adjusting saturation and bright
 <HexColorPicker v-model="color" show-saturation-brightness />
 ```
 
-Slider labels are shown by default. Set `hide-labels` to hide them. The focused slider's label appears during keyboard navigation, and sliders retain accessible names for screen readers.
+Slider labels are hidden by default. Set `show-labels` to display them. When labels are hidden, the focused slider's label appears during keyboard navigation, and sliders retain accessible names for screen readers.
 
 ```vue
-<HexColorPicker v-model="color" hide-labels />
+<HexColorPicker v-model="color" show-labels />
 ```
 
 Set `close-label` to change the button text (default: `Close`):
@@ -151,7 +161,7 @@ Color conversions wrap hue to 0–360 degrees and accept extended OKLab/OKLCH li
 Import the object types with `import type` and use them to type `v-model` values. For a reactive Vue `v-model`, wrap the selected value in `ref`:
 
 ```vue
-<script setup lang="ts">
+<script setup>
 import { ref } from 'vue'
 import { HslColorPicker } from '@teckel/vue-colorful'
 import type { HslColor } from '@teckel/vue-colorful'
@@ -208,14 +218,6 @@ The OKLCH and OKLab pickers accept `gamut="p3"` to edit in Display P3 instead of
 
 When using the conversion utilities for P3 editing, keep the color as `Rgba` in `display-p3` and call `convertColor(value, 'rgb', 'display-p3')` (or use `hsl` or `hsv`) for editing coordinates. The returned object carries its space; after editing its channels, pass it to `toRgba(value, 'display-p3')`. HSL/HSV objects in Display P3 are editing coordinates, not CSS `hsl()`/`hsv()` colors. Converting to an sRGB RGB/HSL/HSV object or serializing as HEX/RGB/HSL/HSV clips P3-only colors. OKLab and OKLCH edits preserve P3 gamut without selecting an RGB space.
 
-## Running the demo locally
-
-```sh
-cd demo
-npm install
-npm run dev
-```
-
 ## Browser support
 
 Wide-gamut color display requires CSS Display P3 support and a wide-gamut display.
@@ -223,3 +225,29 @@ Wide-gamut color display requires CSS Display P3 support and a wide-gamut displa
 ## Accessibility status
 
 The package has not been independently audited for accessibility or tested across a browser matrix. An automated axe check covers the open picker in jsdom, excluding color contrast, it does not replace testing with assistive technology.
+
+## Local development
+
+The recommended Node.js version for development is 24.17.0. If using nvm, run `nvm use` from the repository root. Otherwise, select the Node.js version with your preferred method.
+
+To set up the development environment (or if dependencies change), run this command from the repository root:
+
+```sh
+nvm use && npm install && npm --prefix demo install
+```
+
+### Running the demo locally
+
+```sh
+cd demo
+npm run dev
+```
+
+Open [http://localhost:5173/](http://localhost:5173/) in your browser.
+
+### Building the demo
+
+```sh
+cd demo
+npm run build
+```

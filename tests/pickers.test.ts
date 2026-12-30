@@ -52,9 +52,9 @@ describe("format pickers", () => {
     wrapper.unmount();
   });
 
-  it("can hide slider labels without removing accessible names or controls", async () => {
+  it("hides slider labels by default and shows them without removing accessible names or controls", async () => {
     const wrapper = mount(pickers.HexAlphaColorPicker, {
-      props: { modelValue: "#ff000080", showSaturationBrightness: true, hideLabels: true },
+      props: { modelValue: "#ff000080", showSaturationBrightness: true },
     });
     expect(wrapper.findAll("label.vue-colorful__control--hide-label")).toHaveLength(4);
     expect(wrapper.findAll("label span").map(label => label.text()))
@@ -63,8 +63,10 @@ describe("format pickers", () => {
       .toEqual(["Hue", "Saturation", "Brightness", "Opacity"]);
     await wrapper.find("input").setValue("120");
     expect(wrapper.emitted("update:modelValue")?.[0]).toEqual(["#00ff0080"]);
-    await wrapper.setProps({ hideLabels: false });
+    await wrapper.setProps({ showLabels: true });
     expect(wrapper.findAll("label.vue-colorful__control--hide-label")).toHaveLength(0);
+    await wrapper.setProps({ showLabels: false });
+    expect(wrapper.findAll("label.vue-colorful__control--hide-label")).toHaveLength(4);
   });
 
   it("keeps hue while editing black", async () => {

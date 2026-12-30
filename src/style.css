@@ -127,6 +127,9 @@
   gap: .5rem;
   margin-top: 1rem;
 }
+.vue-colorful__actions > button:only-child {
+  grid-column: 1 / -1;
+}
 .vue-colorful__actions > button,
 input[type=text].vue-colorful__value {
   box-sizing: border-box;

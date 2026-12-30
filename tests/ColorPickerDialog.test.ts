@@ -150,6 +150,7 @@ describe("ColorPickerDialog", () => {
     const color = ref<unknown>(initial);
     const App = defineComponent(() => () => h(ColorPickerDialog, {}, {
       default: () => h(picker as Component, {
+        showInput: true,
         modelValue: color.value,
         "onUpdate:modelValue": (value: unknown) => { color.value = value; },
       }),
@@ -173,6 +174,7 @@ describe("ColorPickerDialog", () => {
     const ends: string[] = [];
     const wrapper = mount(defineComponent(() => () => h(ColorPickerDialog, {}, {
       default: () => h(pickers.HexAlphaColorPicker, {
+        showInput: true,
         modelValue: color.value,
         "onUpdate:modelValue": (value: string) => { color.value = value; },
         onChange: (value: string) => changes.push(value),
@@ -217,6 +219,7 @@ describe("ColorPickerDialog", () => {
     const color = ref({ r: 255, g: 0, b: 0 });
     const wrapper = mount(defineComponent(() => () => h(ColorPickerDialog, {}, {
       default: () => h(pickers.RgbColorPicker, {
+        showInput: true,
         modelValue: color.value,
         "onUpdate:modelValue": (value: typeof color.value) => { color.value = value; },
       }),
@@ -242,7 +245,7 @@ describe("ColorPickerDialog", () => {
     [pickers.OklabaColorPicker, { l: 0.5, a: 0.1, b: 0.1 }, "oklab(0.5 0.1 0.1 / 1)"],
   ] as const)("displays the default opacity for %s", (picker, value, expected) => {
     const wrapper = mount(defineComponent(() => () => h(ColorPickerDialog, {}, {
-      default: () => h(picker as Component, { modelValue: value }),
+      default: () => h(picker as Component, { modelValue: value, showInput: true }),
     })), { attachTo: document.body });
     expect(document.querySelector<HTMLInputElement>(".vue-colorful__actions input")?.value).toBe(expected);
     wrapper.unmount();
@@ -256,7 +259,7 @@ describe("ColorPickerDialog", () => {
     );
     const errors: unknown[] = [];
     const wrapper = mount(defineComponent(() => () => h(ColorPickerDialog, {}, {
-      default: () => h(BrokenPicker, { modelValue: "0" }),
+      default: () => h(BrokenPicker, { modelValue: "0", showInput: true }),
     })), { attachTo: document.body, global: { config: { errorHandler: error => { errors.push(error); } } } });
     const input = document.querySelector<HTMLInputElement>(".vue-colorful__actions input")!;
     input.value = "broken";
@@ -270,8 +273,8 @@ describe("ColorPickerDialog", () => {
     const showFirst = ref(true);
     const wrapper = mount(defineComponent(() => () => h(ColorPickerDialog, {}, {
       default: () => [
-        showFirst.value ? h(pickers.HexColorPicker, { modelValue: "#123456" }) : null,
-        h(pickers.RgbColorPicker, { modelValue: { r: 1, g: 2, b: 3 } }),
+        showFirst.value ? h(pickers.HexColorPicker, { modelValue: "#123456", showInput: true }) : null,
+        h(pickers.RgbColorPicker, { modelValue: { r: 1, g: 2, b: 3 }, showInput: true }),
       ],
     })), { attachTo: document.body });
     const field = () => document.querySelector<HTMLInputElement>(".vue-colorful__actions input");
@@ -283,11 +286,38 @@ describe("ColorPickerDialog", () => {
     wrapper.unmount();
   });
 
+  it("shows a value field inline or in a dialog only when requested", async () => {
+    const color = ref({ r: 255, g: 0, b: 0 });
+    const showInput = ref(false);
+    const picker = () => h(pickers.RgbColorPicker, {
+      modelValue: color.value,
+      showInput: showInput.value,
+      "onUpdate:modelValue": (value: typeof color.value) => { color.value = value; },
+    });
+    const wrapper = mount(defineComponent(() => () => picker()));
+    expect(wrapper.find(".vue-colorful__value").exists()).toBe(false);
+    showInput.value = true;
+    await nextTick();
+    const input = wrapper.get<HTMLInputElement>(".vue-colorful > .vue-colorful__value");
+    await input.setValue("rgb(0, 255, 0)");
+    expect(color.value).toEqual({ r: 0, g: 255, b: 0 });
+
+    const modal = mount(defineComponent(() => () => h(ColorPickerDialog, {}, { default: picker })),
+      { attachTo: document.body });
+    await nextTick();
+    expect(document.querySelectorAll(".vue-colorful__value")).toHaveLength(1);
+    expect(document.querySelector(".vue-colorful__actions .vue-colorful__value")).not.toBeNull();
+    showInput.value = false;
+    await nextTick();
+    expect(document.querySelector(".vue-colorful__value")).toBeNull();
+    modal.unmount();
+  });
+
   it("renders the automatic value field during SSR", async () => {
     const context: { teleports?: Record<string, string> } = {};
     const app = createSSRApp({
       render: () => h(ColorPickerDialog, {}, {
-        default: () => h(pickers.HexColorPicker, { modelValue: "#123456" }),
+        default: () => h(pickers.HexColorPicker, { modelValue: "#123456", showInput: true }),
       }),
     });
     await renderToString(app, context);

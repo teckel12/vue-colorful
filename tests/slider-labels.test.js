@@ -8,7 +8,7 @@ it("reveals only the focused slider label when labels are hidden", () => {
   style.textContent = readFileSync("src/style.css", "utf8");
   document.head.append(style);
   const wrapper = mount(PickerControls, {
-    props: { color: { h: 120, s: 50, v: 60, a: 0.5 }, alpha: true, hideLabels: true },
+    props: { color: { h: 120, s: 50, v: 60, a: 0.5 }, alpha: true },
     attachTo: document.body,
   });
   try {

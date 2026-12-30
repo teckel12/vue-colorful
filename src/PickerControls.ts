@@ -20,14 +20,14 @@ export const PickerControls = defineComponent({
     color: { type: Object as PropType<Hsva>, required: true },
     alpha: Boolean,
     showSaturationBrightness: Boolean,
-    hideLabels: Boolean,
+    showLabels: Boolean,
     gamut: { type: String as PropType<"srgb" | "display-p3">, default: "srgb" },
   },
   emits: {
     change: (_color: Hsva) => true,
     changeEnd: (_color: Hsva) => true,
   },
-  setup(props, { emit }) {
+  setup(props, { emit, slots }) {
     let activePointer: number | null = null;
     let last: Hsva | undefined;
 
@@ -72,7 +72,7 @@ export const PickerControls = defineComponent({
     function control(label: string, key: keyof Hsva, max: number, step = 1, visuallyHidden = false) {
       return h("label", { class: ["vue-colorful__control", {
         "vue-colorful__control--visually-hidden": visuallyHidden,
-        "vue-colorful__control--hide-label": props.hideLabels,
+        "vue-colorful__control--hide-label": !props.showLabels,
       }] }, [
         h("input", {
           type: "range",
@@ -118,6 +118,7 @@ export const PickerControls = defineComponent({
       control("Saturation", "s", 100, 1, !props.showSaturationBrightness),
       control("Brightness", "v", 100, 1, !props.showSaturationBrightness),
       props.alpha ? control("Opacity", "a", 1, 0.01) : null,
+      slots.default?.(),
     ]);
   },
 });
