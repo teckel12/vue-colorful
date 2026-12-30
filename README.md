@@ -4,13 +4,9 @@ vue-colorful: A compact color picker component for Vue with no runtime dependenc
 
 ![Color picker](https://github.com/teckel12/vue-colorful/raw/master/images/color-picker-compact.png)
 
-**[Try the playground on CodeSandbox](https://codesandbox.io/p/devbox/github/teckel12/vue-colorful/tree/master/demo)** to switch between the pickers and their options. Its source is in [`demo/`](https://github.com/teckel12/vue-colorful/tree/master/demo), and it uses the published npm package. To run it locally:
+## Live demo
 
-```sh
-cd demo
-npm install
-npm run dev
-```
+- [Demo sandbox](https://codesandbox.io/p/devbox/github/teckel12/vue-colorful/tree/master/demo)
 
 ## Features
 
@@ -211,6 +207,14 @@ RGB, HEX, HSL, HSV, and P3 output clips channels to the destination gamut; OKLab
 The OKLCH and OKLab pickers accept `gamut="p3"` to edit in Display P3 instead of the default sRGB gamut. Out-of-gamut inputs are clipped to the selected editing gamut. Output as OKLCH/OKLab preserves selected P3 colors, conversion to HEX, RGB, HSL or HSV clips to sRGB. On a browser or display without P3 support, the visual rendering cannot show the full P3 gamut.
 
 When using the conversion utilities for P3 editing, keep the color as `Rgba` in `display-p3` and call `convertColor(value, 'rgb', 'display-p3')` (or use `hsl` or `hsv`) for editing coordinates. The returned object carries its space; after editing its channels, pass it to `toRgba(value, 'display-p3')`. HSL/HSV objects in Display P3 are editing coordinates, not CSS `hsl()`/`hsv()` colors. Converting to an sRGB RGB/HSL/HSV object or serializing as HEX/RGB/HSL/HSV clips P3-only colors. OKLab and OKLCH edits preserve P3 gamut without selecting an RGB space.
+
+## Running the demo locally
+
+```sh
+cd demo
+npm install
+npm run dev
+```
 
 ## Browser support
 

@@ -23,7 +23,7 @@ const formatId = ref('hex')
 const alpha = ref(false)
 const modal = ref(false)
 const showSaturationBrightness = ref(false)
-const hideLabels = ref(false)
+const hideLabels = ref(true)
 const p3 = ref(false)
 const model = ref('#3b82f6')
 const finished = ref()
@@ -137,6 +137,10 @@ const color = ref(${initial})
     <div class="layout">
       <section class="panel">
         <h2>Options</h2>
+        <label class="switch">
+          <input v-model="modal" type="checkbox" role="switch">
+          Modal dialog
+        </label>
         <label class="field">
           Picker format
           <select :value="formatId" @change="select($event.target.value, alpha)">
@@ -144,23 +148,19 @@ const color = ref(${initial})
           </select>
         </label>
         <label class="switch">
-          <input type="checkbox" role="switch" :checked="alpha" @change="select(formatId, $event.target.checked)">
-          Alpha channel
-        </label>
-        <label class="switch">
-          <input v-model="modal" type="checkbox" role="switch">
-          Modal dialog
+          <input v-model="hideLabels" type="checkbox" role="switch">
+          Hide labels
         </label>
         <label class="switch">
           <input v-model="showSaturationBrightness" type="checkbox" role="switch">
-          <code>show-saturation-brightness</code>
+          Show saturation & brightness
         </label>
         <label class="switch">
-          <input v-model="hideLabels" type="checkbox" role="switch">
-          <code>hide-labels</code>
+          <input type="checkbox" role="switch" :checked="alpha" @change="select(formatId, $event.target.checked)">
+          Alpha channel
         </label>
-        <label class="switch" :class="{ disabled: !wideGamut }">
-          <input v-model="p3" type="checkbox" role="switch" :disabled="!wideGamut">
+        <label v-if="wideGamut" class="switch">
+          <input v-model="p3" type="checkbox" role="switch">
           Display P3 (OKLCH and OKLab)
         </label>
       </section>
@@ -215,10 +215,9 @@ h2 { margin: 0 0 1rem; font-size: 1rem; }
 .layout { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
 .panel { min-width: 0; padding: 1.25rem; border: 1px solid #dde0e6; border-radius: 12px; background: #fff; }
 .stage { display: flex; flex-direction: column; align-items: center; gap: .75rem; }
-.field { display: grid; gap: .25rem; margin-bottom: 1rem; }
+.field { display: grid; gap: .25rem; margin: .65rem 0 1rem; }
 .field select { padding: .4rem; font: inherit; }
 .switch { display: flex; align-items: center; gap: .6rem; padding: .35rem 0; cursor: pointer; }
-.switch.disabled { opacity: .5; cursor: default; }
 .switch input { appearance: none; flex: none; width: 36px; height: 20px; margin: 0; border-radius: 10px; background: #b8bdc7; cursor: inherit; }
 .switch input::before { content: ''; display: block; width: 16px; height: 16px; margin: 2px; border-radius: 50%; background: #fff; transition: transform .15s; }
 .switch input:checked { background: #2563eb; }
