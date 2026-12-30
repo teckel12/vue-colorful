@@ -127,13 +127,13 @@
   gap: .5rem;
   margin-top: 1rem;
 }
-.vue-colorful__actions > button { grid-column: 2; }
-.vue-colorful__value,
-.vue-colorful__actions > button {
+.vue-colorful__actions > button,
+input[type=text].vue-colorful__value {
   box-sizing: border-box;
-  min-height: 44px;
-  padding: .5rem .75rem;
+  width: 100%;
+  min-height: 38px;
+  height: 38px;
+  padding: .5rem;
   border-radius: 8px;
   font: inherit;
 }
-.vue-colorful__value { width: 100%; min-width: 0; }

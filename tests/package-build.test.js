@@ -1,11 +1,37 @@
 // @vitest-environment node
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { gzipSync } from "node:zlib";
+import ts from "typescript";
 import { expect, it } from "vitest";
 import { build } from "vite";
 
-it("includes the stylesheet when a consumer bundles the published package", async () => {
+it("emits declarations without comments", () => {
+  const root = mkdtempSync(join(tmpdir(), "vue-colorful-declarations-"));
+  try {
+    execFileSync(process.execPath, ["node_modules/typescript/bin/tsc", "-p", "tsconfig.build.json", "--outDir", root]);
+    const files = readdirSync(root).filter(file => file.endsWith(".d.ts"));
+    expect(files).toContain("color.d.ts");
+    for (const file of files) {
+      const source = readFileSync(join(root, file), "utf8");
+      const scanner = ts.createScanner(ts.ScriptTarget.Latest, false, ts.LanguageVariant.Standard, source);
+      const comments = [];
+      for (let token = scanner.scan(); token !== ts.SyntaxKind.EndOfFileToken; token = scanner.scan()) {
+        if (token === ts.SyntaxKind.SingleLineCommentTrivia || token === ts.SyntaxKind.MultiLineCommentTrivia) {
+          comments.push(scanner.getTokenText());
+        }
+      }
+      expect(comments, file).toEqual([]);
+    }
+    expect(readFileSync(join(root, "color.d.ts"), "utf8")).toContain("export declare function parseColor");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+it("tree-shakes the published package and includes its stylesheet", async () => {
   const root = mkdtempSync(join(tmpdir(), "vue-colorful-package-"));
   try {
     const library = await build({ logLevel: "silent", build: { write: false } });
@@ -31,9 +57,12 @@ it("includes the stylesheet when a consumer bundles the published package", asyn
     });
     if (Array.isArray(consumer) || !("output" in consumer)) throw new Error("Expected one consumer build");
     const javascript = consumer.output.find(file => file.type === "chunk");
-    expect(javascript?.type === "chunk" && javascript.code).not.toContain("Unsupported color function");
+    if (!javascript || javascript.type !== "chunk") throw new Error("Expected a JavaScript bundle");
+    expect(javascript.code).toContain("HexColorPicker");
+    expect(javascript.code).not.toContain("Unsupported color function");
     const css = consumer.output.find(file => file.type === "asset" && file.fileName.endsWith(".css"));
     expect(css?.type === "asset" && css.source.toString()).toContain(".vue-colorful");
+    console.log(`HexColorPicker JavaScript: ${Buffer.byteLength(javascript.code)} bytes minified, ${(gzipSync(javascript.code).length / 1024).toFixed(1)} KB gzipped (excluding CSS)`);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

@@ -1,26 +1,40 @@
 # vue-colorful
 
-Tiny color picker component for Vue 3, written in TypeScript, with no runtime dependencies.
+vue-colorful: A compact color picker component for Vue with no runtime dependencies
 
 ![Color picker](https://github.com/teckel12/vue-colorful/raw/master/images/color-picker-compact.png)
 
+**[Try the playground on CodeSandbox](https://codesandbox.io/p/devbox/github/teckel12/vue-colorful/tree/master/demo)** to switch between the pickers and their options. Its source is in [`demo/`](https://github.com/teckel12/vue-colorful/tree/master/demo), and it uses the published npm package. To run it locally:
+
+```sh
+cd demo
+npm install
+npm run dev
+```
+
 ## Features
 
-- **Small**: A minified, tree-shaken JavaScript measures just 2.4 KB gzipped
-- **Tree-shakeable**: Import only the pickers and utilities you need
+- **Small**: `HexColorPicker` JavaScript is approximately 2.4 KiB minified and gzipped
+- **Tree-shakeable**: Imports only the pickers and utilities you need
 - **No runtime dependencies**: The package does not rely on any external libraries at runtime
-- **Multiple color formats**: Pick and convert HEX, RGB, HSL, HSV, OKLCH and OKLab colors, with alpha variants
-- **Wide-gamut editing**: Edit OKLCH and OKLab colors in Display P3 on supported displays and browsers
-- **TypeScript support**: Written in strict TypeScript and ships with type declarations
-- **Vue integration**: Bind pickers with `v-model` and listen for changes during and after editing
-- **Flexible controls**: Use the color area with a mouse, pen or touch, or adjust labeled range controls with a keyboard
-- **Inline or modal**: Use a picker directly in your page, or wrap it in an optional native modal dialog
+- **Inline or modal**: Use a picker [directly](#inline-picker) in your page, or wrap it in an optional [native modal dialog](#modal-dialog)
+- **Flexible controls**: Use the color area with a mouse, pen or touch, or adjust [labeled range controls](#inline-picker) with a keyboard
+- **Multiple color formats**: [Pick and convert](#picker-formats) HEX, RGB, HSL, HSV, OKLCH and OKLab colors, with alpha variants, see the [conversion utilities](#color-conversion-utilities)
+- **TypeScript support**: Written in strict TypeScript and ships with [type declarations](#color-object-types)
+- **Vue integration**: Bind [pickers](#inline-picker) with `v-model` and listen for changes during and after editing
+- **Wide-gamut editing**: Edit OKLCH and OKLab colors in [Display P3](#display-p3) on supported displays and browsers
+
+Run `npm test` to report the current tree-shaken, minified and gzipped `HexColorPicker` JavaScript size.
 
 ## Installation
 
 ```sh
 npm install @teckel/vue-colorful
-# or
+```
+
+Or
+
+```sh
 yarn add @teckel/vue-colorful
 ```
 
@@ -37,8 +51,6 @@ export default defineConfig({
   }
 })
 ```
-
-This setting only affects SSR, it does not enable SSR.
 
 ## Inline picker
 
@@ -57,11 +69,11 @@ const color = ref('#aabbcc')
 </template>
 ```
 
-## Modal
+## Modal dialog
 
-To show a picker in a modal instead, wrap it in `ColorPickerDialog`. The wrapper supplies a trigger and an accessible native modal dialog. Use `v-model:open` when the parent needs to control the dialog; otherwise the dialog manages its own open state.
+To show a picker in a modal instead, wrap it in `ColorPickerDialog`. The wrapper supplies a trigger and an accessible native modal dialog. The dialog manages its own open state, or use `v-model:open` when the parent needs to control the dialog.
 
-The dialog automatically displays an editable color value next to its Close button for the first picker in its default slot. The field uses that picker's format and updates the same `v-model`; incomplete or invalid input remains visible without changing the color.
+The dialog automatically displays an editable color value next to its Close button for the first picker in its default slot. The field uses that picker's format and updates the same `v-model`, incomplete or invalid input remains visible without changing the color.
 
 ```vue
 <script setup lang="ts">
@@ -78,7 +90,7 @@ const color = ref('#aabbcc')
 </template>
 ```
 
-To customize the trigger button's contents, use the `trigger` slot. The slot supplies the contents of the button created by the dialog; do not put another button inside it.
+To customize the trigger button's contents, use the `trigger` slot. The slot supplies the contents of the button created by the dialog, do not put another button inside it.
 
 ```vue
 <ColorPickerDialog>
@@ -87,13 +99,13 @@ To customize the trigger button's contents, use the `trigger` slot. The slot sup
 </ColorPickerDialog>
 ```
 
-The picker has a hue slider and a color area for adjusting saturation and brightness with a mouse, pen or touch. Saturation and brightness sliders are visually hidden by default, but remain available to screen readers and appear when focused for keyboard use. Set `show-saturation-brightness` on any picker to keep them visible:
+The picker has a hue slider and a color area for adjusting saturation and brightness with a mouse, pen or touch. Saturation and brightness sliders are visually hidden by default, but remain available to screen readers and appear when focused for keyboard use. Set `show-saturation-brightness` to keep them visible:
 
 ```vue
 <HexColorPicker v-model="color" show-saturation-brightness />
 ```
 
-Slider labels are shown by default. Set `hide-labels` on any picker to hide them. The focused slider's label appears during keyboard navigation, and sliders retain accessible names for screen readers.
+Slider labels are shown by default. Set `hide-labels` to hide them. The focused slider's label appears during keyboard navigation, and sliders retain accessible names for screen readers.
 
 ```vue
 <HexColorPicker v-model="color" hide-labels />
@@ -107,7 +119,7 @@ Set `close-label` to change the button text (default: `Close`):
 </ColorPickerDialog>
 ```
 
-`HexColorInput` is an optional text input for entering HEX values. Import it from the package and bind it to the same `v-model` as a HEX picker. It keeps incomplete text visible and only emits valid colors; `prefixed` displays `#`, and `alpha` allows four- and eight-digit colors.
+`HexColorInput` is an optional text input for entering HEX values. Import it from the package and bind it to the same `v-model` as a HEX picker. It keeps incomplete text visible and only emits valid colors, `prefixed` displays `#`, and `alpha` allows four-digit and eight-digit colors.
 
 ```vue
 <HexColorInput v-model="color" prefixed />
@@ -132,9 +144,49 @@ Each picker accepts `v-model` and emits `change` while editing and `changeEnd` w
 | `OklabColorPicker` / `OklabaColorPicker` | `{ l: 0.5, a: 0.1, b: 0.1 }` / `{ l: 0.5, a: 0.1, b: 0.1, alpha: 0.5 }` |
 | `OklabStringColorPicker` / `OklabaStringColorPicker` | `'oklab(0.5 0.1 0.1)'` / `'oklab(0.5 0.1 0.1 / 0.5)'` |
 
-RGB channels use 0–255, HSL/HSV saturation and lightness/value use 0–100, hue uses degrees, and opacity uses 0–1. HSV strings are library syntax, not CSS colors. Invalid model values throw instead of silently changing the color. The package exports corresponding TypeScript interfaces, such as `RgbColor` and `OklabaColor`.
+## Color models and ranges
 
-The OKLCH and OKLab pickers accept `gamut="p3"` to edit in Display P3 instead of the default sRGB gamut. Out-of-gamut inputs are clipped to the selected editing gamut. Output as OKLCH/OKLab preserves selected P3 colors; conversion to HEX, RGB, HSL or HSV clips to sRGB. On a browser or display without P3 support, the visual rendering cannot show the full P3 gamut.
+RGB channels use 0–255, HSL/HSV saturation and lightness/value use 0–100, hue uses degrees, and opacity uses 0–1. OKLab lightness is nominally 0–1, OKLab `a` and `b` use CSS units, and OKLCH chroma is a CSS unit with lightness nominally 0–1. HSV strings are library syntax, not CSS colors. Invalid model values throw instead of silently changing the color.
+
+Color conversions wrap hue to 0–360 degrees and accept extended OKLab/OKLCH lightness values. Conversion `Rgba` channels are gamma-encoded in their indicated RGB space and may fall outside 0–1 to preserve out-of-gamut colors.
+
+## Color object types
+
+Import the object types with `import type` and use them to type `v-model` values. For a reactive Vue `v-model`, wrap the selected value in `ref`:
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue'
+import { HslColorPicker } from '@teckel/vue-colorful'
+import type { HslColor } from '@teckel/vue-colorful'
+
+const myHslValue = ref<HslColor>({ h: 328, s: 100, l: 50 })
+</script>
+
+<template>
+  <HslColorPicker v-model="myHslValue" />
+</template>
+```
+
+The same pattern applies to `RgbaColor`, `HslColor`, `HslaColor`, `HsvColor`, `HsvaColor`, `OklchColor`, `OklchaColor`, `OklabColor`, and `OklabaColor`, along with their corresponding picker components.
+
+## Color conversions
+
+The conversion utilities also export types for their discriminated color objects. Use the overload return types and conversion types directly:
+
+```ts
+import { convertColor, toRgba } from '@teckel/vue-colorful'
+import type { Hsv, Rgba } from '@teckel/vue-colorful'
+
+const hsv: Hsv = convertColor('#ff0088', 'hsv')
+const rgba: Rgba = toRgba(hsv)
+
+// The returned objects are ready to pass to conversion helpers:
+convertColor(rgba, 'oklch')
+convertColor(hsv, 'hsl', 'display-p3')
+```
+
+## Color conversion utilities
 
 For applications needing several representations at once, use the independent conversion functions:
 
@@ -142,18 +194,28 @@ For applications needing several representations at once, use the independent co
 import { convertColor, formatColor } from '@teckel/vue-colorful'
 
 const hex = '#aabbcc80'
-const rgb = convertColor(hex, 'rgb')       // typed object; includes type and alpha
-const oklch = convertColor(hex, 'oklch')   // typed object; includes type and alpha
+const rgb = convertColor(hex, 'rgb')       // typed object, includes type and alpha
+const oklch = convertColor(hex, 'oklch')   // typed object, includes type and alpha
 const hsl = formatColor(hex, 'hsl')        // string
 const p3 = formatColor(hex, 'p3')          // color(display-p3 ...)
 ```
 
-`convertColor` accepts `rgb`, `hsl`, `hsv`, `oklab`, `oklch`, or `rgba` as the output format; `formatColor` accepts `hex`, `rgb`, `hsl`, `hsv`, `oklab`, `oklch`, or `p3`. These helpers accept supported color strings or discriminated objects such as `{ type: 'hsv', h: 180, s: 50, v: 100 }`. Hex output includes 0alpha only when it is not opaque. Named colors and arbitrary CSS expressions are not supported.
+`convertColor` accepts `rgb`, `hsl`, `hsv`, `oklab`, `oklch`, or `rgba` as the output format. `formatColor` accepts `hex`, `rgb`, `hsl`, `hsv`, `oklab`, `oklch`, or `p3`. These helpers accept supported color strings or discriminated objects such as `{ type: 'hsv', h: 180, s: 50, v: 100 }`. Hex output includes an alpha channel only when it is not opaque. Named colors and arbitrary CSS expressions are not supported.
+
+Supported strings include `#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`, `rgb()`/`rgba()`, `hsl()`/`hsla()`, `hsv()`/`hsva()`, `oklab()`, `oklch()`, and `color(srgb ...)`/`color(display-p3 ...)`. Missing components and relative colors are not supported, and comma syntax cannot be mixed with space/slash syntax. Invalid inputs throw `TypeError`; finite values outside their allowed range throw `RangeError`.
+
+RGB, HEX, HSL, HSV, and P3 output clips channels to the destination gamut; OKLab and OKLCH output does not. Alpha is not gamut mapped.
+
+## Display P3
+
+The OKLCH and OKLab pickers accept `gamut="p3"` to edit in Display P3 instead of the default sRGB gamut. Out-of-gamut inputs are clipped to the selected editing gamut. Output as OKLCH/OKLab preserves selected P3 colors, conversion to HEX, RGB, HSL or HSV clips to sRGB. On a browser or display without P3 support, the visual rendering cannot show the full P3 gamut.
+
+When using the conversion utilities for P3 editing, keep the color as `Rgba` in `display-p3` and call `convertColor(value, 'rgb', 'display-p3')` (or use `hsl` or `hsv`) for editing coordinates. The returned object carries its space; after editing its channels, pass it to `toRgba(value, 'display-p3')`. HSL/HSV objects in Display P3 are editing coordinates, not CSS `hsl()`/`hsv()` colors. Converting to an sRGB RGB/HSL/HSV object or serializing as HEX/RGB/HSL/HSV clips P3-only colors. OKLab and OKLCH edits preserve P3 gamut without selecting an RGB space.
 
 ## Browser support
 
-Vue 3 does not support Internet Explorer. This package requires native Pointer Events and the HTML dialog `showModal()` API for its modal; no polyfills are included. Wide-gamut color display also requires CSS Display P3 support and a wide-gamut display. Check support in your target browsers and test with your application's assistive technologies.
+Wide-gamut color display requires CSS Display P3 support and a wide-gamut display.
 
-## Current verification
+## Accessibility status
 
-The package has not been independently audited for accessibility or tested across a browser matrix. An automated axe check covers the open picker in jsdom, excluding color contrast; it does not replace testing with assistive technology.
+The package has not been independently audited for accessibility or tested across a browser matrix. An automated axe check covers the open picker in jsdom, excluding color contrast, it does not replace testing with assistive technology.

@@ -34,16 +34,25 @@ export function createPicker<T>(
     },
     setup(props, { emit }) {
       const previousHue = ref(0);
+      let hueEndpoint: 0 | 360 | undefined;
       const previousSaturation = ref(0);
       const space = computed<RgbSpace>(() => props.gamut === "p3" && wideGamut ? "display-p3" : "srgb");
       const color = computed<Hsva>(() => {
         const c = decode(props.modelValue, space.value);
-        if (c.s > 0.0001 && c.v > 0.0001) previousHue.value = c.h;
+        if (c.s > 0.0001 && c.v > 0.0001) {
+          // Both ends of the hue slider represent red; preserve the selected end.
+          if (c.h < 0.5 || c.h >= 359.5) previousHue.value = hueEndpoint ?? c.h;
+          else {
+            hueEndpoint = undefined;
+            previousHue.value = c.h;
+          }
+        }
         if (c.v > 0.0001) previousSaturation.value = c.s;
-        return { h: c.s < 0.0001 || c.v < 0.0001 ? previousHue.value : c.h,
+        return { h: previousHue.value,
           s: c.v < 0.0001 ? previousSaturation.value : c.s, v: c.v, a: c.a };
       });
       function output(value: Hsva, end: boolean) {
+        hueEndpoint = value.h === 0 || value.h === 360 ? value.h : undefined;
         previousHue.value = value.h;
         previousSaturation.value = value.s;
         const result = encode(value, space.value);

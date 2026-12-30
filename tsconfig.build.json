@@ -3,6 +3,7 @@
   "compilerOptions": {
     "declaration": true,
     "emitDeclarationOnly": true,
+    "removeComments": true,
     "outDir": "dist",
     "types": []
   },

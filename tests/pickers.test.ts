@@ -1,6 +1,6 @@
 import { mount } from "@vue/test-utils";
-import { describe, expect, it } from "vitest";
-import type { Component } from "vue";
+import { describe, expect, it, vi } from "vitest";
+import { defineComponent, h, nextTick, ref, type Component } from "vue";
 import * as pickers from "../src/pickers";
 import { toRgba } from "../src/color";
 
@@ -74,6 +74,58 @@ describe("format pickers", () => {
     await wrapper.findAll("input")[2].setValue("100");
     const emitted = wrapper.emitted("update:modelValue") ?? [];
     expect(emitted[emitted.length - 1]).toEqual(["#00ff00"]);
+  });
+
+  it.each([
+    [pickers.HexColorPicker, "#00ffff"],
+    [pickers.RgbaColorPicker, { r: 0, g: 255, b: 255, a: 0.5 }],
+    [pickers.HslColorPicker, { h: 180, s: 100, l: 50 }],
+    [pickers.HsvColorPicker, { h: 180, s: 100, v: 100 }],
+    [pickers.OklchColorPicker, { l: 0.9, c: 0.15455, h: 194.769 }],
+    [pickers.OklabColorPicker, { l: 0.9, a: -0.15, b: -0.04 }],
+    [pickers.OklchColorPicker, { l: 0.9, c: 0.15455, h: 194.769 }, "p3"],
+  ] as const)("keeps the hue at the right endpoint after moving the area in %s", async (component, initial, gamut?: string) => {
+    const color = ref<unknown>(initial);
+    const wrapper = mount(defineComponent({
+      setup() {
+        return () => h(component as Component, {
+          modelValue: color.value,
+          gamut,
+          "onUpdate:modelValue": (value: unknown) => { color.value = value; },
+        });
+      },
+    }));
+    const area = wrapper.get(".vue-colorful__area");
+    area.element.setPointerCapture = vi.fn();
+    area.element.getBoundingClientRect = () => ({
+      left: 0, top: 0, width: 100, height: 100,
+      right: 100, bottom: 100, x: 0, y: 0, toJSON: () => ({}),
+    });
+    for (const type of ["pointerdown", "pointerup"]) {
+      const event = new MouseEvent(type, { bubbles: true, clientX: 60, clientY: 40 });
+      Object.defineProperty(event, "pointerId", { value: 1 });
+      area.element.dispatchEvent(event);
+    }
+    await nextTick();
+
+    const hue = wrapper.get<HTMLInputElement>(".vue-colorful__hue");
+    hue.element.value = "300";
+    await hue.trigger("input");
+    hue.element.value = "360";
+    await hue.trigger("input");
+    expect(hue.element.value).toBe("360");
+    await hue.trigger("change");
+    expect(hue.element.value).toBe("360");
+
+    color.value = initial;
+    await nextTick();
+    expect(Number(hue.element.value)).toBeGreaterThan(90);
+    expect(Number(hue.element.value)).toBeLessThan(270);
+
+    hue.element.value = "0";
+    await hue.trigger("input");
+    expect(hue.element.value).toBe("0");
+    wrapper.unmount();
   });
 
   it("rejects malformed HEX input", () => {

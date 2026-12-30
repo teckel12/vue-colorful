@@ -1,9 +1,7 @@
 import { defineComponent, h, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef, Teleport, watch, type Component } from "vue";
 import { dialogContextKey } from "./dialogContext";
 
-/**
- * An optionally controlled modal wrapper. The default slot receives a close function.
- */
+/** An optionally controlled modal wrapper. The default slot receives a close function. */
 export const ColorPickerDialog = /* @__PURE__ */ defineComponent({
   name: "ColorPickerDialog",
   props: {

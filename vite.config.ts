@@ -14,6 +14,7 @@ export default defineConfig({
   },
   test: {
     environment: "jsdom",
+    reporters: "default",
     coverage: { provider: "v8", thresholds: { statements: 100, branches: 100, functions: 100, lines: 100 } },
   },
 });

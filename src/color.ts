@@ -1,32 +1,6 @@
 import { hsvRgb, rgbHsv } from './rgb';
 import { parseHex, serializeHex } from './hex';
 
-/**
- * Color conversion without runtime dependencies.
- *
- * RGB channels use 0..255; HSL/HSV saturation, lightness and value use
- * 0..100; hue is in degrees (wrapped to 0..360); OKLab/OKLCH lightness is
- * nominally 0..1 (extended values are accepted) and alpha is 0..1. OKLab a/b
- * and OKLCH chroma use CSS units.
- * RGBA channels are gamma-encoded in the indicated RGB space. They may lie
- * outside 0..1 after conversion, preserving out-of-gamut colors. RGB, HEX,
- * HSL, HSV and P3 output clips channels to the destination gamut; OKLab and
- * OKLCH output does not. Alpha is never gamut mapped.
- *
- * To retain P3 colors while editing, keep RGBA in display-p3 and call
- * convertColor(value, 'hsv' | 'hsl' | 'rgb', 'display-p3') for picker
- * controls. The returned object carries its space; edit its channels and pass
- * it back to toRgba(value, 'display-p3'). HSL/HSV objects in display-p3 are
- * picker coordinates, not CSS hsl()/hsv() colors. Converting to an sRGB
- * RGB/HSL/HSV object or serializing as hex/rgb/hsl/hsv clips P3-only colors.
- * OKLab and OKLCH edits preserve P3 gamut without selecting an RGB space.
- *
- * Supported strings: #rgb[a], #rrggbb[aa], rgb[a](), hsl[a](), hsv[a](),
- * oklab(), oklch(), and color(srgb ...)/color(display-p3 ...). Named colors,
- * calc(), missing components, and CSS relative colors are not supported.
- * Invalid inputs throw TypeError; finite but out-of-range inputs throw
- * RangeError. Commas and modern space/slash syntax cannot be mixed.
- */
 export type RgbSpace = 'srgb' | 'display-p3';
 export interface Rgba { type: 'rgba'; r: number; g: number; b: number; a: number; space: RgbSpace }
 export interface Rgb { type: 'rgb'; r: number; g: number; b: number; a?: number; space?: RgbSpace }
