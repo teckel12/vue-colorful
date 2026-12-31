@@ -3,7 +3,5 @@ coverage/
 dist/
 node_modules/
 *.tgz
+*.sh
 .DS_Store
-AGENTS.md
-aws
-deploy

@@ -40,7 +40,7 @@
     "minimatch": "^11.0.8"
   },
   "scripts": {
-    "build": "vite build && tsc -p tsconfig.build.json",
+    "build": "npm test && npm run typecheck && vite build && tsc -p tsconfig.build.json",
     "test": "vitest run",
     "coverage": "vitest run --coverage",
     "typecheck": "vue-tsc --noEmit"

@@ -4,6 +4,7 @@ import { computed, ref } from 'vue'
 // @ts-ignore Vue is resolved by the app's bundler.
 import type { Component } from 'vue'
 import * as colorful from '../../src/index'
+// @ts-ignore JSON is resolved by the app's bundler.
 import { version } from '../../package.json'
 import type {
   ColorFormat, ColorInput, RgbColor, RgbaColor, HslColor, HslaColor,

@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "vite",
     "predev": "npm --prefix .. run build",
-    "build": "vite build",
+    "build": "vue-tsc --noEmit && vite build",
     "prebuild": "npm --prefix .. run build",
     "typecheck": "vue-tsc --noEmit",
     "pretypecheck": "npm --prefix .. run build"
