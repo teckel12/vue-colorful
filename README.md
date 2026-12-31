@@ -2,7 +2,7 @@
 
 vue-colorful: A compact color picker component for Vue with no runtime dependencies
 
-![Color picker](https://github.com/teckel12/vue-colorful/raw/master/images/color-picker-compact.png)
+[![Color picker](https://github.com/teckel12/vue-colorful/raw/master/images/color-picker-compact.png)](https://vue-colorful.leethost.com/)
 
 ## Live demo
 
