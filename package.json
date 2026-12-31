@@ -1,6 +1,6 @@
 {
   "name": "@teckel/vue-colorful",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "A compact color picker component for Vue with no runtime dependencies",
   "homepage": "https://github.com/teckel12/vue-colorful#readme",
   "repository": {
@@ -25,6 +25,7 @@
     "vue": "^3.3.0"
   },
   "devDependencies": {
+    "@types/node": "^24.0.0",
     "@vitest/coverage-v8": "^4.1.12",
     "@vue/test-utils": "2.4.11",
     "axe-core": "^4.10.0",
