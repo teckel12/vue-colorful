@@ -2,10 +2,15 @@
   "name": "@teckel/vue-colorful",
   "version": "1.0.4",
   "description": "A compact color picker component for Vue with no runtime dependencies",
+  "author": "Tim Eckel",
+  "license": "MIT",
   "homepage": "https://github.com/teckel12/vue-colorful#readme",
   "repository": {
     "type": "git",
     "url": "https://github.com/teckel12/vue-colorful.git"
+  },
+  "bugs": {
+    "url": "https://github.com/teckel12/vue-colorful/issues"
   },
   "type": "module",
   "files": [
