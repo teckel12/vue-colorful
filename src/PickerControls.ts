@@ -69,6 +69,11 @@ export const PickerControls = defineComponent({
       return declarations(false) + (props.gamut === "display-p3" ? declarations(true) : "");
     }
 
+    function valueLabel(key: keyof Hsva) {
+      const value = props.color[key];
+      return key === "h" ? `${Math.round(value)}°` : `${Math.round(value * (key === "a" ? 100 : 1))}%`;
+    }
+
     function control(label: string, key: keyof Hsva, max: number, step = 1, visuallyHidden = false) {
       return h("label", { class: ["vue-colorful__control", {
         "vue-colorful__control--visually-hidden": visuallyHidden,
@@ -93,6 +98,7 @@ export const PickerControls = defineComponent({
           },
         }),
         h("span", label),
+        h("output", { class: "vue-colorful__value-label", "aria-hidden": "true" }, valueLabel(key)),
       ]);
     }
 

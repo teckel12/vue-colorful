@@ -31,3 +31,42 @@ it("reveals only the focused slider label when labels are hidden", () => {
     style.remove();
   }
 });
+
+it("shows slider values only when their labels are visible", async () => {
+  const style = document.createElement("style");
+  style.textContent = readFileSync("src/style.css", "utf8");
+  document.head.append(style);
+  const wrapper = mount(PickerControls, {
+    props: { color: { h: 120, s: 50, v: 60, a: 0.5 }, alpha: true },
+    attachTo: document.body,
+  });
+  try {
+    const inputs = wrapper.findAll("input");
+    const labels = wrapper.findAll("label span");
+    const values = wrapper.findAll("label output");
+    const readDisplays = () => {
+      style.textContent = style.textContent;
+      return {
+        labels: labels.map(label => getComputedStyle(label.element).display),
+        values: values.map(value => getComputedStyle(value.element).display),
+      };
+    };
+    expect(readDisplays()).toEqual({
+      labels: ["none", "none", "none", "none"],
+      values: ["none", "none", "none", "none"],
+    });
+
+    inputs[0].element.focus();
+    const focusedDisplays = readDisplays();
+    expect(focusedDisplays.labels).toEqual(["block", "none", "none", "none"]);
+    expect(focusedDisplays.values).toEqual(["block", "none", "none", "none"]);
+
+    await wrapper.setProps({ showLabels: true });
+    const shownDisplays = readDisplays();
+    expect(shownDisplays.labels).not.toContain("none");
+    expect(shownDisplays.values).not.toContain("none");
+  } finally {
+    wrapper.unmount();
+    style.remove();
+  }
+});

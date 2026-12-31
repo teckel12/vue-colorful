@@ -11,7 +11,7 @@ describe("PickerControls", () => {
     const wrapper = mount(PickerControls, { props: { color, alpha: true } });
     const inputs = wrapper.findAll("input");
     expect(inputs).toHaveLength(4);
-    expect(wrapper.findAll("label").map((label) => label.text())).toEqual([
+    expect(wrapper.findAll("label span").map((label) => label.text())).toEqual([
       "Hue", "Saturation", "Brightness", "Opacity",
     ]);
     expect(inputs.map((input) => input.classes().includes("vue-colorful__hue"))).toEqual([true, false, false, false]);
@@ -28,6 +28,18 @@ describe("PickerControls", () => {
     expect(wrapper.emitted("changeEnd")?.[3]).toEqual([{ ...color, a: 0.75 }]);
     await wrapper.setProps({ alpha: false });
     expect(wrapper.findAll("input")).toHaveLength(3);
+  });
+
+  it("shows hue in degrees and other slider values as percentages", async () => {
+    const wrapper = mount(PickerControls, { props: { color, alpha: true } });
+    const values = () => wrapper.findAll("output").map(output => output.text());
+    expect(values()).toEqual(["120°", "50%", "60%", "50%"]);
+
+    await wrapper.setProps({ color: { h: 359.6, s: 99.6, v: 0.4, a: 0.254 } });
+    expect(values()).toEqual(["360°", "100%", "0%", "25%"]);
+
+    await wrapper.setProps({ alpha: false });
+    expect(values()).toEqual(["360°", "100%", "0%"]);
   });
 
   it("updates the opacity gradient and thumb color with the selected color and alpha", async () => {

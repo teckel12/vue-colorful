@@ -11,6 +11,8 @@ import type {
   HsvColor, HsvaColor, OklchColor, OklchaColor, OklabColor, OklabaColor
 } from '../../src/index'
 import { formatConversion } from './formatConversion'
+// @ts-ignore Vue components are resolved by the app's bundler.
+import CopyButton from './CopyButton.vue'
 
 const { ColorPickerDialog, convertColor, formatColor } = colorful
 
@@ -237,7 +239,7 @@ ${component}
     </header>
 
     <div class="layout">
-      <section class="panel">
+      <section class="panel options">
         <h2>Picker Options</h2>
         <label class="switch">
           <input v-model="modal" type="checkbox" role="switch">
@@ -279,7 +281,7 @@ ${component}
           </select>
         </label>
         <label class="field">
-          API
+          Vue Component API
           <select v-model="codeApi">
             <option value="composition">Composition API</option>
             <option value="options">Options API</option>
@@ -299,9 +301,11 @@ ${component}
         <component :is="picker" v-else :key="pickerName" v-model="model" v-bind="pickerProps" @change-end="changeEnd" />
       </section>
 
-      <section class="panel">
-        <h2>Value</h2>
-        <div class="preview" :style="{ '--color': swatch }"></div>
+      <section class="panel values">
+        <h2>Values</h2>
+        <div class="preview" :style="{ '--color': swatch }">
+          <CopyButton :text="display(model)" subject="Value" />
+        </div>
         <dl>
           <dt>v-model</dt>
           <dd>{{ display(model) }}</dd>
@@ -318,36 +322,193 @@ ${component}
       </section>
     </div>
 
-    <section class="panel">
-      <h2>Code</h2>
+    <section class="panel code">
+      <div class="code-header">
+        <h2>Code</h2>
+        <CopyButton :text="code" subject="Code" />
+      </div>
       <pre><code>{{ code }}</code></pre>
     </section>
   </main>
 </template>
 
 <style>
-body { margin: 0; background: #252829; color: #f5f5f5; color-scheme: dark; font-family: Arial, sans-serif; }
-main { max-width: 960px; margin: 0 auto; padding: 1.5rem; }
-header { margin-bottom: 1.5rem; text-align: center; }
-a { color: #70ceff; }
-h1 { margin: 0; }
-h2 { margin: 0 0 1rem; font-size: 1rem; }
-.layout { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
-.panel { min-width: 0; padding: 1.25rem; border: 1px solid #494d4e; border-radius: 12px; background: #1f2223; }
-.stage { display: flex; flex-direction: column; align-items: center; gap: .75rem; }
-.field { display: grid; gap: .25rem; margin: .65rem 0 1rem; }
-.field select { padding: .4rem; border: 1px solid #666; background: #363636; color: inherit; font: inherit; }
-.switch { display: flex; align-items: center; gap: .6rem; padding: .35rem 0; cursor: pointer; }
-.switch input { appearance: none; flex: none; width: 36px; height: 20px; margin: 0; border-radius: 10px; background: #757a7c; cursor: inherit; }
-.switch input::before { content: ''; display: block; width: 16px; height: 16px; margin: 2px; border-radius: 50%; background: #202324; transition: transform .15s; }
-.switch input:checked { background: #2563eb; }
-.switch input:checked::before { transform: translateX(16px); }
-.stage > button { display: flex; align-items: center; gap: .5rem; padding: .5rem .75rem; border: 1px solid #666; border-radius: 8px; background: #363636; color: inherit; font: inherit; cursor: pointer; }
-.swatch { width: 20px; height: 20px; border-radius: 4px; }
-.stage input.vue-colorful__value[type=text] { border: 1px solid #555; background: #363636; color: inherit; }
-.preview { height: 64px; margin-bottom: 1rem; border-radius: 8px; background: linear-gradient(var(--color), var(--color)), conic-gradient(#bbb 25%, #eee 0 50%, #bbb 0 75%, #eee 0) 0 0 / 12px 12px; }
-dl { margin: 0 0 1.25rem; }
-dt { color: #c4c7c7; font-size: .75rem; }
-dd { margin: 0 0 .5rem; font-family: monospace; overflow-wrap: anywhere; }
-pre { margin: 0; overflow-x: auto; }
+body {
+  margin: 0;
+  background: #252829;
+  color: #f5f5f5;
+  color-scheme: dark;
+  font-family: Arial, sans-serif;
+}
+main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+header {
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+a {
+  color: #70ceff;
+}
+h1 {
+  margin: 0;
+}
+h2 {
+  margin: 0 0 1rem;
+  font-size: 1rem;
+}
+.layout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.panel {
+  min-width: 0;
+  padding: 1.25rem;
+  border: 1px solid #494d4e;
+  border-radius: 12px;
+  background: #1f2223;
+}
+.stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .75rem;
+}
+.field {
+  display: grid;
+  gap: .25rem;
+  margin: .65rem 0 1rem;
+}
+.field select,
+.stage input.vue-colorful__value[type=text] {
+  min-height: 38px;
+  height: 38px;
+  border-radius: 8px;
+  padding: .4rem;
+  border: 1px solid #666;
+  background: #363636;
+  color: inherit;
+  font: inherit;
+}
+.switch {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .35rem 0;
+  cursor: pointer;
+}
+.switch input {
+  appearance: none;
+  flex: none;
+  width: 36px;
+  height: 20px;
+  margin: 0;
+  border-radius: 10px;
+  background: #757a7c;
+  cursor: inherit;
+}
+.switch input::before {
+  content: '';
+  display: block;
+  width: 16px;
+  height: 16px;
+  margin: 2px;
+  border-radius: 50%;
+  background: #202324;
+  transition: transform .15s;
+}
+.switch input:checked {
+  background: #2563eb;
+}
+.switch input:checked::before {
+  transform: translateX(16px);
+}
+.stage>button {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .5rem .75rem;
+  border: 1px solid #666;
+  border-radius: 8px;
+  background: #363636;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.swatch {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+}
+.preview {
+  position: relative;
+  height: 64px;
+  margin-bottom: 1rem;
+  border-radius: 8px;
+  background: linear-gradient(var(--color), var(--color)), conic-gradient(#bbb 25%, #eee 0 50%, #bbb 0 75%, #eee 0) 0 0 / 12px 12px;
+}
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.copy-button {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  margin: -8px -8px 0 0;
+  padding: 8px;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: #c4c7c7;
+  cursor: pointer;
+}
+.copy-button:hover {
+  border-color: #b5b5b5;
+  filter: brightness(1.3);
+}
+.copy-button:focus-visible {
+  outline: 2px solid #70ceff;
+  outline-offset: 2px;
+}
+.copy-button svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.preview .copy-button {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  margin: 0;
+}
+.code code {
+  font-size: 1rem;
+}
+dl {
+  margin: 0 0 1.25rem;
+}
+dt {
+  color: #c4c7c7;
+  font-size: .75rem;
+}
+dd {
+  margin: 0 0 .5rem;
+  font-family: monospace;
+  overflow-wrap: anywhere;
+}
+pre {
+  margin: 0;
+  overflow-x: auto;
+}
 </style>

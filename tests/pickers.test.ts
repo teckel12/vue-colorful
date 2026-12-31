@@ -36,7 +36,7 @@ describe("format pickers", () => {
       attachTo: document.body,
     });
     const labels = wrapper.findAll("label");
-    expect(labels.map(label => label.text())).toEqual(["Hue", "Saturation", "Brightness", "Opacity"]);
+    expect(labels.map(label => label.get("span").text())).toEqual(["Hue", "Saturation", "Brightness", "Opacity"]);
     expect(labels.map(label => label.classes().includes("vue-colorful__control--visually-hidden")))
       .toEqual([false, true, true, false]);
     const saturation = labels[1].get("input");
