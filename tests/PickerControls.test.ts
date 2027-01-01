@@ -11,7 +11,7 @@ describe("PickerControls", () => {
     const wrapper = mount(PickerControls, { props: { color, alpha: true } });
     const inputs = wrapper.findAll("input");
     expect(inputs).toHaveLength(4);
-    expect(wrapper.findAll("label span").map((label) => label.text())).toEqual([
+    expect(wrapper.findAll("label span:not(.vue-colorful__track)").map((label) => label.text())).toEqual([
       "Hue", "Saturation", "Brightness", "Opacity",
     ]);
     expect(inputs.map((input) => input.classes().includes("vue-colorful__hue"))).toEqual([true, false, false, false]);
@@ -42,9 +42,34 @@ describe("PickerControls", () => {
     expect(values()).toEqual(["360°", "100%", "0%"]);
   });
 
+  it("fills the hue thumb with the selected hue regardless of saturation and brightness", async () => {
+    const wrapper = mount(PickerControls, { props: { color } });
+    const hue = wrapper.get<HTMLInputElement>(".vue-colorful__hue");
+    expect(hue.element.style.color).toBe("rgb(0, 255, 0)");
+
+    await wrapper.setProps({ color: { h: 240, s: 0, v: 0, a: 0 } });
+    expect(hue.element.style.color).toBe("rgb(0, 0, 255)");
+
+    await wrapper.setProps({ color: { h: 360, s: 100, v: 100, a: 1 } });
+    expect(hue.element.style.color).toBe("rgb(255, 0, 0)");
+  });
+
+  it("fills the area pointer with the selected opaque color", async () => {
+    const wrapper = mount(PickerControls, { props: { color } });
+    const pointer = wrapper.get<HTMLElement>(".vue-colorful__pointer");
+    expect(pointer.element.style.backgroundColor).toBe("rgb(77, 153, 77)");
+
+    await wrapper.setProps({ color: { h: 240, s: 100, v: 50, a: 0 } });
+    expect(pointer.element.style.backgroundColor).toBe("rgb(0, 0, 128)");
+    expect(pointer.element.style.left).toBe("100%");
+    expect(pointer.element.style.top).toBe("50%");
+  });
+
   it("updates the opacity gradient and thumb color with the selected color and alpha", async () => {
     const wrapper = mount(PickerControls, { props: { color, alpha: true } });
     const opacity = wrapper.get<HTMLInputElement>(".vue-colorful__opacity");
+    const track = wrapper.get(".vue-colorful__track--opacity");
+    expect(track.attributes("aria-hidden")).toBe("true");
     expect(opacity.element.style.color).toBe("rgba(77, 153, 77, 0.5)");
     expect(opacity.element.value).toBe("0.5");
 
@@ -56,15 +81,16 @@ describe("PickerControls", () => {
   it("updates channel gradients, thumb colors and positions with the selected color", async () => {
     const wrapper = mount(PickerControls, { props: { color, showSaturationBrightness: true } });
     const [, saturation, brightness] = wrapper.findAll<HTMLInputElement>("input");
-    expect(saturation.element.style.backgroundImage).toBe("linear-gradient(to right, rgb(153, 153, 153), rgb(0, 153, 0))");
-    expect(brightness.element.style.backgroundImage).toBe("linear-gradient(to right, rgb(0, 0, 0), rgb(128, 255, 128))");
+    const [, saturationTrack, brightnessTrack] = wrapper.findAll<HTMLElement>(".vue-colorful__track");
+    expect(saturationTrack.element.style.backgroundImage).toBe("linear-gradient(to right, rgb(153, 153, 153), rgb(0, 153, 0))");
+    expect(brightnessTrack.element.style.backgroundImage).toBe("linear-gradient(to right, rgb(0, 0, 0), rgb(128, 255, 128))");
     expect(saturation.element.style.color).toBe("rgb(77, 153, 77)");
     expect(brightness.element.style.color).toBe("rgb(77, 153, 77)");
     expect([saturation.element.value, brightness.element.value]).toEqual(["50", "60"]);
 
     await wrapper.setProps({ color: { h: 0, s: 100, v: 100, a: 1 } });
-    expect(saturation.element.style.backgroundImage).toBe("linear-gradient(to right, rgb(255, 255, 255), rgb(255, 0, 0))");
-    expect(brightness.element.style.backgroundImage).toBe("linear-gradient(to right, rgb(0, 0, 0), rgb(255, 0, 0))");
+    expect(saturationTrack.element.style.backgroundImage).toBe("linear-gradient(to right, rgb(255, 255, 255), rgb(255, 0, 0))");
+    expect(brightnessTrack.element.style.backgroundImage).toBe("linear-gradient(to right, rgb(0, 0, 0), rgb(255, 0, 0))");
     expect(saturation.element.style.color).toBe("rgb(255, 0, 0)");
     expect(brightness.element.style.color).toBe("rgb(255, 0, 0)");
     expect([saturation.element.value, brightness.element.value]).toEqual(["100", "100"]);
@@ -77,6 +103,7 @@ describe("PickerControls", () => {
     expect(html).toContain("background-image:linear-gradient(to right, rgb(153 153 153), rgb(0 153 0))");
     expect(html).toContain("background-image:linear-gradient(to right, color(display-p3 0.6 0.6 0.6), color(display-p3 0 0.6 0))");
     expect(html).toContain("color:color(display-p3 0.3 0.6 0.3)");
+    expect(html).toContain("background-color:rgb(76.5 153 76.5);background-color:color(display-p3 0.3 0.6 0.3)");
     expect(html).toContain("linear-gradient(to right, rgb(76.5 153 76.5 / 0), rgb(76.5 153 76.5)),var(--vue-colorful-checkerboard)");
     expect(html).toContain("linear-gradient(to right, color(display-p3 0.3 0.6 0.3 / 0), color(display-p3 0.3 0.6 0.3)),var(--vue-colorful-checkerboard)");
     expect(html).toContain("color:color(display-p3 0.3 0.6 0.3 / 0.5)");

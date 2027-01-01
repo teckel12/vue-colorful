@@ -1,5 +1,4 @@
 <script setup lang="ts">
-// @ts-ignore Vue is resolved by the app's bundler.
 import { ref } from 'vue'
 
 const props = defineProps<{ text: string; subject: string }>()

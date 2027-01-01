@@ -3,6 +3,45 @@ import { mount } from "@vue/test-utils";
 import { expect, it } from "vitest";
 import { PickerControls } from "../src/PickerControls";
 
+it("keeps slider tracks and inputs at the same height", () => {
+  const style = document.createElement("style");
+  style.textContent = readFileSync("src/style.css", "utf8");
+  document.head.append(style);
+  const wrapper = mount(PickerControls, {
+    props: { color: { h: 120, s: 50, v: 60, a: 0.5 }, alpha: true, showSaturationBrightness: true },
+    attachTo: document.body,
+  });
+  try {
+    expect(wrapper.findAll("input").map(input => getComputedStyle(input.element).height))
+      .toEqual(["18px", "18px", "18px", "18px"]);
+    expect(wrapper.findAll(".vue-colorful__track").map(track => getComputedStyle(track.element).height))
+      .toEqual(["18px", "18px", "18px", "18px"]);
+  } finally {
+    wrapper.unmount();
+    style.remove();
+  }
+});
+
+it("adjusts picker spacing when slider labels are toggled", async () => {
+  const style = document.createElement("style");
+  style.textContent = readFileSync("src/style.css", "utf8");
+  document.head.append(style);
+  const wrapper = mount(PickerControls, {
+    props: { color: { h: 120, s: 50, v: 60, a: 0.5 } },
+    attachTo: document.body,
+  });
+  try {
+    expect(getComputedStyle(wrapper.element).gap).toBe(".8rem");
+    await wrapper.setProps({ showLabels: true });
+    expect(getComputedStyle(wrapper.element).gap).toBe(".6rem");
+    await wrapper.setProps({ showLabels: false });
+    expect(getComputedStyle(wrapper.element).gap).toBe(".8rem");
+  } finally {
+    wrapper.unmount();
+    style.remove();
+  }
+});
+
 it("reveals only the focused slider label when labels are hidden", () => {
   const style = document.createElement("style");
   style.textContent = readFileSync("src/style.css", "utf8");
@@ -13,7 +52,7 @@ it("reveals only the focused slider label when labels are hidden", () => {
   });
   try {
     const inputs = wrapper.findAll("input");
-    const labels = wrapper.findAll("label span");
+    const labels = wrapper.findAll("label span:not(.vue-colorful__track)");
     const displays = () => {
       // Refresh jsdom's computed styles after focus changes.
       style.textContent = style.textContent;
@@ -42,7 +81,7 @@ it("shows slider values only when their labels are visible", async () => {
   });
   try {
     const inputs = wrapper.findAll("input");
-    const labels = wrapper.findAll("label span");
+    const labels = wrapper.findAll("label span:not(.vue-colorful__track)");
     const values = wrapper.findAll("label output");
     const readDisplays = () => {
       style.textContent = style.textContent;

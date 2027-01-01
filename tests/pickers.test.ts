@@ -57,7 +57,7 @@ describe("format pickers", () => {
       props: { modelValue: "#ff000080", showSaturationBrightness: true },
     });
     expect(wrapper.findAll("label.vue-colorful__control--hide-label")).toHaveLength(4);
-    expect(wrapper.findAll("label span").map(label => label.text()))
+    expect(wrapper.findAll("label span:not(.vue-colorful__track)").map(label => label.text()))
       .toEqual(["Hue", "Saturation", "Brightness", "Opacity"]);
     expect(wrapper.findAll("label input").map(input => input.attributes("aria-label")))
       .toEqual(["Hue", "Saturation", "Brightness", "Opacity"]);
@@ -76,6 +76,75 @@ describe("format pickers", () => {
     await wrapper.findAll("input")[2].setValue("100");
     const emitted = wrapper.emitted("update:modelValue") ?? [];
     expect(emitted[emitted.length - 1]).toEqual(["#00ff00"]);
+  });
+
+  it.each([
+    [pickers.HexColorPicker, "#030000", "#030202", "#00ff00"],
+    [pickers.RgbColorPicker, { r: 3, g: 0, b: 0 }, { r: 3, g: 2, b: 2 }, { r: 0, g: 255, b: 0 }],
+  ] as const)("keeps low-brightness saturation controls smooth in %s", async (component, initial, expected, external) => {
+    const color = ref<unknown>(initial);
+    const wrapper = mount(defineComponent({
+      setup: () => () => h(component as Component, {
+        modelValue: color.value,
+        showSaturationBrightness: true,
+        "onUpdate:modelValue": (value: unknown) => {
+          color.value = value && typeof value === "object" ? { ...value } : value;
+        },
+      }),
+    }));
+    const saturation = wrapper.get<HTMLInputElement>('input[aria-label="Saturation"]');
+    const pointer = wrapper.get<HTMLElement>(".vue-colorful__pointer");
+
+    for (const value of [20, 21, 22, 40]) {
+      await saturation.setValue(String(value));
+      expect(saturation.element.value).toBe(String(value));
+      expect(pointer.element.style.left).toBe(`${value}%`);
+    }
+    expect(color.value).toEqual(expected);
+
+    await wrapper.get<HTMLInputElement>(".vue-colorful__hue").setValue("120");
+    expect(saturation.element.value).toBe("40");
+    expect(pointer.element.style.left).toBe("40%");
+
+    color.value = external;
+    await nextTick();
+    expect(saturation.element.value).toBe("100");
+    expect(pointer.element.style.left).toBe("100%");
+    expect(wrapper.get<HTMLInputElement>(".vue-colorful__hue").element.value).toBe("120");
+
+    color.value = expected;
+    await nextTick();
+    expect(Number(saturation.element.value)).toBeCloseTo(100 / 3);
+    expect(parseFloat(pointer.element.style.left)).toBeCloseTo(100 / 3);
+  });
+
+  it("keeps the area pointer at the selected low-brightness position after dragging", async () => {
+    const color = ref("#030000");
+    const changeEnd = vi.fn();
+    const wrapper = mount(defineComponent({
+      setup: () => () => h(pickers.HexColorPicker, {
+        modelValue: color.value,
+        "onUpdate:modelValue": (value: string) => { color.value = value; },
+        onChangeEnd: changeEnd,
+      }),
+    }));
+    const area = wrapper.get<HTMLElement>(".vue-colorful__area");
+    const pointer = wrapper.get<HTMLElement>(".vue-colorful__pointer");
+    area.element.setPointerCapture = vi.fn();
+    area.element.getBoundingClientRect = () => ({
+      left: 0, top: 0, width: 100, height: 100,
+      right: 100, bottom: 100, x: 0, y: 0, toJSON: () => ({}),
+    });
+    for (const [type, x] of [["pointerdown", 20], ["pointermove", 21], ["pointermove", 40], ["pointerup", 40]] as const) {
+      const event = new MouseEvent(type, { bubbles: true, clientX: x, clientY: 99 });
+      Object.defineProperty(event, "pointerId", { value: 1 });
+      area.element.dispatchEvent(event);
+      await nextTick();
+      expect(pointer.element.style.left).toBe(`${x}%`);
+      expect(pointer.element.style.top).toBe("99%");
+    }
+    expect(color.value).toBe("#030202");
+    expect(changeEnd).toHaveBeenCalledWith("#030202");
   });
 
   it.each([

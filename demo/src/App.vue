@@ -1,17 +1,13 @@
 <script setup lang="ts">
-// @ts-ignore Vue is resolved by the app's bundler.
 import { computed, ref } from 'vue'
-// @ts-ignore Vue is resolved by the app's bundler.
 import type { Component } from 'vue'
 import * as colorful from '../../src/index'
-// @ts-ignore JSON is resolved by the app's bundler.
 import { version } from '../../package.json'
 import type {
   ColorFormat, ColorInput, RgbColor, RgbaColor, HslColor, HslaColor,
   HsvColor, HsvaColor, OklchColor, OklchaColor, OklabColor, OklabaColor
 } from '../../src/index'
 import { formatConversion } from './formatConversion'
-// @ts-ignore Vue components are resolved by the app's bundler.
 import CopyButton from './CopyButton.vue'
 
 const { ColorPickerDialog, convertColor, formatColor } = colorful
@@ -72,7 +68,6 @@ const pickerName = computed(() => {
   const id: FormatId = formatId.value
   return pickerNames[id][alpha.value ? 1 : 0]
 })
-// @ts-ignore false positive due to dynamic picker registry
 const picker = computed<Component>(() => colorful[pickerName.value])
 const pickerProps = computed<{ showSaturationBrightness: boolean; showLabels: boolean; showInput: boolean; gamut: 'p3' | 'srgb' }>(() => ({
   showSaturationBrightness: showSaturationBrightness.value,
@@ -168,6 +163,14 @@ function changeEnd(value: ModelValue) {
 
 const display = (value: ModelValue) => typeof value === 'string' ? value : JSON.stringify(value)
 const swatch = computed(() => formatColor(toColor(model.value), 'p3'))
+const selectedColorIsBright = computed(() => {
+  const hex = formatColor(toColor(model.value), 'hex')
+  const red = Number.parseInt(hex.slice(1, 3), 16)
+  const green = Number.parseInt(hex.slice(3, 5), 16)
+  const blue = Number.parseInt(hex.slice(5, 7), 16)
+  const alpha = hex.length > 7 ? Number.parseInt(hex.slice(7, 9), 16) : 255
+  return alpha < 128 || red * 299 + green * 587 + blue * 114 > 128000
+})
 const conversionFormats: ColorFormat[] = ['hex', 'rgb', 'hsl', 'hsv', 'oklch', 'oklab', 'p3']
 const conversions = computed(() => conversionFormats
   .map(name => ({ name, value: formatConversion(toColor(model.value), name) })))
@@ -176,8 +179,8 @@ const code = computed(() => {
   const attributes = ['v-model="color"']
   if (showSaturationBrightness.value) attributes.push('show-saturation-brightness')
   if (showLabels.value) attributes.push('show-labels')
-  if (pickerProps.value.gamut === 'p3') attributes.push('gamut="p3"')
   if (showInput.value) attributes.push('show-input')
+  if (pickerProps.value.gamut === 'p3') attributes.push('gamut="p3"')
   const tag = `<${pickerName.value} ${attributes.join(' ')} />`
   const imports: string[] = [pickerName.value]
   let template = tag
@@ -240,13 +243,9 @@ ${component}
 
     <div class="layout">
       <section class="panel options">
-        <h2>Picker Options</h2>
-        <label class="switch">
-          <input v-model="modal" type="checkbox" role="switch">
-          Modal dialog
-        </label>
+        <h2>Options</h2>
         <label class="field">
-          Picker format
+          Color Format
           <select :value="formatId" @change="selectFormat">
             <option v-for="item in formats" :key="item.id" :value="item.id">{{ item.label }}</option>
           </select>
@@ -255,6 +254,12 @@ ${component}
           <input type="checkbox" role="switch" :checked="alpha" @change="selectAlpha">
           Alpha channel
         </label>
+        <label class="switch">
+          <input v-model="modal" type="checkbox" role="switch">
+          Modal dialog
+        </label>
+        <br>
+        <h2>Switches</h2>
         <label class="switch">
           <input v-model="showSaturationBrightness" type="checkbox" role="switch">
           Show saturation & brightness
@@ -303,8 +308,8 @@ ${component}
 
       <section class="panel values">
         <h2>Values</h2>
-        <div class="preview" :style="{ '--color': swatch }">
-          <CopyButton :text="display(model)" subject="Value" />
+        <div class="preview" :class="{ 'preview--bright': selectedColorIsBright }" :style="{ '--color': swatch }">
+          <CopyButton :text="display(model)" subject="Color" />
         </div>
         <dl>
           <dt>v-model</dt>
@@ -361,7 +366,7 @@ h2 {
 }
 .layout {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 298px), 1fr));
   gap: 1rem;
   margin-bottom: 1rem;
 }
@@ -381,7 +386,7 @@ h2 {
 .field {
   display: grid;
   gap: .25rem;
-  margin: .65rem 0 1rem;
+  margin: .65rem 0;
 }
 .field select,
 .stage input.vue-colorful__value[type=text] {
@@ -468,10 +473,15 @@ h2 {
   background: transparent;
   color: #c4c7c7;
   cursor: pointer;
+  transition: all .15s ease-in-out;
+}
+.preview--bright .copy-button {
+  color: #575757;
 }
 .copy-button:hover {
-  border-color: #b5b5b5;
-  filter: brightness(1.3);
+  color: #c4c7c7;
+  border-color: #666;
+  background-color: #444;
 }
 .copy-button:focus-visible {
   outline: 2px solid #70ceff;

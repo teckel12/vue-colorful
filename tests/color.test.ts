@@ -101,7 +101,7 @@ describe('color conversions', () => {
     }
   });
 
-  it('rejects invalid syntax, nonfinite values, and out-of-range components', () => {
+  it('rejects invalid syntax, non-finite values, and out-of-range components', () => {
     for (const input of ['', 'red', '#12', '#ggg', 'rgb(1 2)', 'rgb(1, 2 3)', 'rgb(1, 2, 3 / .5)', 'hsl(10 1 2)', 'rgb(256 0 0)', 'rgb(0 0 0 / 101%)', 'oklch(.5 -1 0)', 'color(rec2020 0 0 0)', 'rgb(NaN 0 0)', 'rgb(0 0 0) trailing']) {
       expect(() => toRgba(input), input).toThrow();
     }

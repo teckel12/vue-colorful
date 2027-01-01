@@ -6,12 +6,12 @@ vue-colorful: A compact color picker component for Vue with no runtime dependenc
 
 ## Live demo
 
-- [Demo sandbox](https://vue-colorful.leethost.com/)
+- [Demo playground](https://vue-colorful.leethost.com/)
 
 ## Features
 
 - **Tree-shakeable**: Imports only the pickers and utilities you need
-- **Small**: Tree-shaken `HexColorPicker` only 2.5 KiB minified and gzipped
+- **Small**: Tree-shaken `HexColorPicker` only 2.8 KiB minified and gzipped
 - **No runtime dependencies**: The package does not rely on any external libraries at runtime
 - **Inline or modal**: Use a picker [directly](#inline-picker) in your page, or wrap it in an optional [native modal dialog](#modal-dialog)
 - **Flexible controls**: Use the color area with a mouse, pen or touch, or adjust [labeled range controls](#inline-picker) with a keyboard
@@ -110,6 +110,8 @@ The picker has a hue slider and a color area for adjusting saturation and bright
 ```vue
 <HexColorPicker v-model="color" show-saturation-brightness />
 ```
+
+The color area is 256 × 228 CSS pixels by default, shrinking to fit its container. Slider thumbs extend beyond the track ends, providing 256 CSS pixels of travel at the default width. Existing sliders use hue, saturation, brightness and opacity ranges, not RGB channel values.
 
 Slider labels are hidden by default. Set `show-labels` to display them. When labels are hidden, the focused slider's label appears during keyboard navigation, and sliders retain accessible names for screen readers.
 

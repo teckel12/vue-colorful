@@ -1,4 +1,4 @@
-import { computed, defineComponent, h, inject, nextTick, onBeforeUnmount, ref, toRaw, watch, type PropType } from "vue";
+import { computed, defineComponent, h, inject, nextTick, onBeforeUnmount, ref, shallowRef, toRaw, watch, type PropType } from "vue";
 import { dialogContextKey } from "./dialogContext";
 import { PickerControls, type Hsva } from "./PickerControls";
 
@@ -38,7 +38,16 @@ export function createPicker<T>(
       let hueEndpoint: 0 | 360 | undefined;
       const previousSaturation = ref(0);
       const space = computed<RgbSpace>(() => props.gamut === "p3" && wideGamut ? "display-p3" : "srgb");
+      // Preserve control coordinates while the parent echoes a quantized color.
+      const lastSelection = shallowRef<{ color: Hsva; output: string; space: RgbSpace }>();
+      watch([() => editor.format(props.modelValue), space], ([value, currentSpace]) => {
+        if (lastSelection.value && (lastSelection.value.output !== value || lastSelection.value.space !== currentSpace)) {
+          lastSelection.value = undefined;
+        }
+      }, { flush: "sync" });
       const color = computed<Hsva>(() => {
+        const selected = lastSelection.value;
+        if (selected && selected.space === space.value && selected.output === editor.format(props.modelValue)) return selected.color;
         const c = decode(props.modelValue, space.value);
         if (c.s > 0.0001 && c.v > 0.0001) {
           // Both ends of the hue slider represent red; preserve the selected end.
@@ -59,6 +68,7 @@ export function createPicker<T>(
         const result = encode(value, space.value);
         if (end) emit("changeEnd", result);
         else {
+          lastSelection.value = { color: value, output: editor.format(result), space: space.value };
           emit("update:modelValue", result);
           emit("change", result);
         }

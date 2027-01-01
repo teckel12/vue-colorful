@@ -63,10 +63,15 @@ export const PickerControls = defineComponent({
       const selected = hsvRgb(h, saturation, brightness);
       const start = key === "a" ? selected : hsvRgb(h, key === "s" ? 0 : saturation, key === "v" ? 0 : brightness);
       const end = key === "a" ? selected : hsvRgb(h, key === "s" ? 1 : saturation, key === "v" ? 1 : brightness);
-      const declarations = (p3: boolean) => key === "a"
-        ? `background-image:linear-gradient(to right, ${cssColor(selected, p3, 0)}, ${cssColor(selected, p3)}),var(--vue-colorful-checkerboard);color:${cssColor(selected, p3, a)};`
-        : `background-image:linear-gradient(to right, ${cssColor(start, p3)}, ${cssColor(end, p3)});color:${cssColor(selected, p3)};`;
-      return declarations(false) + (props.gamut === "display-p3" ? declarations(true) : "");
+      const declarations = (p3: boolean) => ({
+        background: key === "a"
+          ? `background-image:linear-gradient(to right, ${cssColor(selected, p3, 0)}, ${cssColor(selected, p3)}),var(--vue-colorful-checkerboard);`
+          : `background-image:linear-gradient(to right, ${cssColor(start, p3)}, ${cssColor(end, p3)});`,
+        color: `color:${cssColor(selected, p3, key === "a" ? a : 1)};`,
+      });
+      const srgb = declarations(false);
+      const p3 = props.gamut === "display-p3" ? declarations(true) : undefined;
+      return { background: srgb.background + (p3?.background ?? ""), color: srgb.color + (p3?.color ?? "") };
     }
 
     function valueLabel(key: keyof Hsva) {
@@ -74,7 +79,17 @@ export const PickerControls = defineComponent({
       return key === "h" ? `${Math.round(value)}°` : `${Math.round(value * (key === "a" ? 100 : 1))}%`;
     }
 
+    function pointerColor() {
+      const { h, s, v } = props.color;
+      const selected = hsvRgb(h, s / 100, v / 100);
+      return `background-color:${cssColor(selected, false)};` + (props.gamut === "display-p3"
+        ? `background-color:${cssColor(selected, true)};`
+        : "");
+    }
+
     function control(label: string, key: keyof Hsva, max: number, step = 1, visuallyHidden = false) {
+      const style = key === "h" ? undefined : channelStyle(key);
+      const kind = key === "h" ? "hue" : key === "a" ? "opacity" : "channel";
       return h("label", { class: ["vue-colorful__control", {
         "vue-colorful__control--visually-hidden": visuallyHidden,
         "vue-colorful__control--hide-label": !props.showLabels,
@@ -82,8 +97,8 @@ export const PickerControls = defineComponent({
         h("input", {
           type: "range",
           "aria-label": label,
-          class: key === "h" ? "vue-colorful__hue" : key === "a" ? "vue-colorful__opacity" : "vue-colorful__channel",
-          style: key === "h" ? undefined : channelStyle(key),
+          class: `vue-colorful__${kind}`,
+          style: key === "h" ? { color: `hsl(${props.color.h}, 100%, 50%)` } : style?.color,
           min: 0,
           max,
           step,
@@ -99,10 +114,15 @@ export const PickerControls = defineComponent({
         }),
         h("span", label),
         h("output", { class: "vue-colorful__value-label", "aria-hidden": "true" }, valueLabel(key)),
+        h("span", { class: ["vue-colorful__track", `vue-colorful__track--${kind}`], style: style?.background, "aria-hidden": "true" }),
       ]);
     }
 
-    return () => h("div", { class: "vue-colorful", role: "group", "aria-label": "Color controls" }, [
+    return () => h("div", {
+      class: ["vue-colorful", { "vue-colorful--show-labels": props.showLabels }],
+      role: "group",
+      "aria-label": "Color controls",
+    }, [
       h("div", {
         class: "vue-colorful__area",
         style: { backgroundColor: props.gamut === "display-p3"
@@ -117,7 +137,7 @@ export const PickerControls = defineComponent({
       }, [
         h("span", {
           class: "vue-colorful__pointer",
-          style: { left: `${props.color.s}%`, top: `${100 - props.color.v}%` },
+          style: `left:${props.color.s}%;top:${100 - props.color.v}%;${pointerColor()}`,
         }),
       ]),
       control("Hue", "h", 360),

@@ -1,6 +1,6 @@
 .vue-colorful,
 .vue-colorful__actions {
-  width: 220px;
+  width: 256px;
   max-width: 100%;
 }
 .vue-colorful,
@@ -9,11 +9,15 @@
 }
 .vue-colorful {
   display: grid;
-  gap: .75rem;
+  gap: .8rem;
+}
+.vue-colorful--show-labels {
+  gap: .6rem;
 }
 .vue-colorful__area {
   position: relative;
-  height: 150px;
+  height: 228px;
+  z-index: 2;
   border-radius: 8px;
   cursor: crosshair;
   touch-action: none;
@@ -30,17 +34,20 @@
   pointer-events: none;
 }
 .vue-colorful__control {
+  --vue-colorful-checkerboard: conic-gradient(#bbb 25%, #eee 0 50%, #bbb 0 75%, #eee 0);
+  position: relative;
   display: grid;
+  font-size: .95rem;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: .25rem;
+  gap: .15rem;
 }
-.vue-colorful__control > span { grid-column: 1; }
+.vue-colorful__control > span:not(.vue-colorful__track) { grid-column: 1; }
 .vue-colorful__control > .vue-colorful__value-label {
   font-size: .8rem;
   opacity: .8;
   margin: auto 0 0 auto;
 }
-.vue-colorful__control--hide-label > span { display: none; }
+.vue-colorful__control--hide-label > span:not(.vue-colorful__track) { display: none; }
 .vue-colorful__control--hide-label > .vue-colorful__value-label { display: none; }
 .vue-colorful__control--hide-label > input:focus-visible + span,
 .vue-colorful__control--hide-label > input:focus-visible ~ .vue-colorful__value-label { display: block; }
@@ -54,28 +61,40 @@
   white-space: nowrap;
 }
 .vue-colorful__control input {
+  position: relative;
+  z-index: 1;
   grid-column: 1 / -1;
   order: 1;
-  width: 100%;
-  margin: 0;
+  box-sizing: border-box;
+  width: calc(100% + 22px);
+  margin: 0 -11px;
   touch-action: pan-y;
 }
 .vue-colorful__control .vue-colorful__hue,
 .vue-colorful__control .vue-colorful__channel,
 .vue-colorful__control .vue-colorful__opacity {
   appearance: none;
-  height: 16px;
+  height: 18px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 9px;
+  background: transparent;
 }
-.vue-colorful__control .vue-colorful__hue {
-  background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+.vue-colorful__track {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 18px;
+  border-radius: 9px;
+  pointer-events: none;
 }
-.vue-colorful__control .vue-colorful__channel {
-  background: #888;
+.vue-colorful__track--hue {
+  background-image: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
 }
-.vue-colorful__control .vue-colorful__opacity {
-  --vue-colorful-checkerboard: conic-gradient(#bbb 25%, #eee 0 50%, #bbb 0 75%, #eee 0);
+.vue-colorful__track--channel {
+  background-image: linear-gradient(#888, #888);
+}
+.vue-colorful__track--opacity {
   background-color: #eee;
   background-size: 100% 100%, 8px 8px;
 }
@@ -83,13 +102,14 @@
 .vue-colorful__channel::-webkit-slider-thumb,
 .vue-colorful__opacity::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   border: 2px solid white;
   border-radius: 50%;
   background: transparent;
   box-shadow: 0 0 2px 1px #333;
 }
+.vue-colorful__hue::-webkit-slider-thumb,
 .vue-colorful__channel::-webkit-slider-thumb { background: currentColor; }
 .vue-colorful__opacity::-webkit-slider-thumb {
   background-image: linear-gradient(currentColor, currentColor), var(--vue-colorful-checkerboard);
@@ -105,13 +125,14 @@
 .vue-colorful__channel::-moz-range-thumb,
 .vue-colorful__opacity::-moz-range-thumb {
   box-sizing: border-box;
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   border: 2px solid white;
   border-radius: 50%;
   background: transparent;
   box-shadow: 0 0 2px 1px #333;
 }
+.vue-colorful__hue::-moz-range-thumb,
 .vue-colorful__channel::-moz-range-thumb { background: currentColor; }
 .vue-colorful__opacity::-moz-range-thumb {
   background-image: linear-gradient(currentColor, currentColor), var(--vue-colorful-checkerboard);
